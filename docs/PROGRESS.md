@@ -56,6 +56,13 @@ Archer 手感三修、Fighter B「无限波」两轮返工 + 换成自绘火球�
 ③ **8 招帧序回退**（为凑第 4 判定元素重排，动作会倒放跳帧）→ 全部按源顺序播放、
 `animElem` 跟着改到真正的攻击帧；④ ZSS 的 `posY` 必须写 `pos y`，否则加载期 panic。
 
+2026-12-06 美术风格（详见
+[`20261206-art-style-effects.md`](iterations/20261206-art-style-effects.md)）：
+新增 `tools/recolor_effects.py` 把 87 个特效精灵从蓝紫/青/粉统一到角色主题色
+（**绯红 / 金 / 暖白**），并接进 `build_archer_art.ps1`（transcode 会冲掉改色）；
+补齐 9 个此前完全没有特效的状态；8 招方向变体各配不同特效（不再撞脸）；
+重招命中加 `envshake` 震屏。**39/39 PASS**、静态全 PASS、实机 0 崩溃日志。
+
 ---
 
 ## 2. 已完成

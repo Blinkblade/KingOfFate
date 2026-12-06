@@ -249,6 +249,9 @@ if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -70;
@@ -283,6 +286,17 @@ anim: 230;
 poweradd: 20;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7230; ID: 8130;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(1);
 }
@@ -297,6 +311,9 @@ if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 3, Hit;
         pausetime: 8, 8;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -70;
@@ -332,6 +349,17 @@ anim: 240;
 poweradd: 35;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7220; ID: 8140;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(2);
 }
@@ -346,6 +374,9 @@ if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 13, 13;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -66;
@@ -476,6 +507,9 @@ if animElem = 7 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 8, 8;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -70;
@@ -507,6 +541,17 @@ anim: 230;
 poweradd: 10;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7230; ID: 8152;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(4);
 }
@@ -552,6 +597,17 @@ anim: 240;
 poweradd: 18;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7220; ID: 8153;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(4);
 }
@@ -566,6 +622,9 @@ if animElem = 5 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 8, 8;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -66;
@@ -617,7 +676,7 @@ if time >= 5 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 5 {
     explod{
-        anim: 7260; ID: 8100;
+        anim: 7200; ID: 8100;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -638,6 +697,9 @@ if animElem = 3 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -701,6 +763,9 @@ if animElem = 5 {
         hitflag: MAF;
         priority: 5, Hit;
         pausetime: 16, 16;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -130;
@@ -743,7 +808,7 @@ if time >= 5 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 12 {
     explod{
-        anim: 7200; ID: 8102;
+        anim: 7230; ID: 8102;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -764,6 +829,9 @@ if animElem = 7 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -806,7 +874,7 @@ if time >= 6 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 14 {
     explod{
-        anim: 7270; ID: 8103;
+        anim: 7220; ID: 8103;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -827,6 +895,9 @@ if animElem = 8 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -869,7 +940,7 @@ if time >= 3 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 10 {
     explod{
-        anim: 7260; ID: 8104;
+        anim: 7210; ID: 8104;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -890,6 +961,9 @@ if animElem = 6 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -981,6 +1055,9 @@ if animElem = 10 && var(10) = 0 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, 0;
@@ -1034,7 +1111,7 @@ if time >= 3 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 2 {
     explod{
-        anim: 7200; ID: 8106;
+        anim: 7270; ID: 8106;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -1055,6 +1132,9 @@ if animElem = 2 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -1097,7 +1177,7 @@ if time >= 3 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if time = 6 {
     explod{
-        anim: 7270; ID: 8107;
+        anim: 7240; ID: 8107;
         postype: p1; pos: 12, -70;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
@@ -1118,6 +1198,9 @@ if animElem = 4 {
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 14, 14;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -76;
@@ -1142,6 +1225,17 @@ anim: 400;
 poweradd: 15;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 6 {
+    explod{
+        anim: 7210; ID: 8300;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(1);
 }
@@ -1225,6 +1319,9 @@ if animElem = 4 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -95;        # 火花在头顶
@@ -1259,6 +1356,17 @@ anim: 430;
 poweradd: 18;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7230; ID: 8330;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(1);
 }
@@ -1273,6 +1381,9 @@ if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 3, Hit;
         pausetime: 9, 9;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -14;
@@ -1333,6 +1444,9 @@ if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAFD;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -5, -10;
@@ -1367,6 +1481,17 @@ anim: 600;
 poweradd: 10;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7210; ID: 8500;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(1);
 }
@@ -1438,6 +1563,9 @@ if animElem = 4 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 10;
+        envshake.ampl: 4;
+        envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -55;
@@ -1469,6 +1597,17 @@ anim: 630;
 poweradd: 12;
 sprpriority: 2;]
 
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 6 {
+    explod{
+        anim: 7230; ID: 8530;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     call AtkInit(1);
 }
@@ -1483,6 +1622,9 @@ if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 3, Hit;
         pausetime: 8, 8;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -5, -35;
@@ -1540,6 +1682,9 @@ if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         hitflag: MAF;
         priority: 4, Hit;
         pausetime: 12, 12;
+        envshake.time: 6;
+        envshake.ampl: 2;
+        envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, -40;
@@ -1577,6 +1722,17 @@ sprpriority: 2;]
 # ★ 2026-10-31 修：hitflag 原来写 `M-`。引擎 compiler.go:flagSub 把 `-` 解析成
 #   HF_MNS，char.go 的判定是 `HF_MNS != 0 && hittmp > 0 → 打不中`，等于
 #   「只抓从没被打过的目标」。投技要抓的就是站着的人，改为 `M`（= H|L）。
+
+# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
+if time = 8 {
+    explod{
+        anim: 7270; ID: 8700;
+        postype: p1; pos: 12, -70;
+        scale: 0.42, 0.42;
+        bindtime: -1; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 if time = 0 {
     hitDef{
         attr: S, NT;            # Standing, Normal Throw
