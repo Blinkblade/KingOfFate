@@ -88,6 +88,21 @@ if ([string]::IsNullOrWhiteSpace($ScriptDir)) {
 }
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir '..\..')).ProviderPath
 $RuntimeRoot = Join-Path $RepoRoot 'engine\ikemen-go'
+
+# ★ 2026-12-06 键位守卫：本脚本会把 save/config.ini 的 [Keys_P1] 临时换成注入
+#   键位（SPACE/RETURN/TAB/BACKSPACE/LSHIFT/LCTRL），靠 try/finally 还原。
+#   被打断（Ctrl+C / 进程被杀 / 工具层拦截）时 finally 不执行，键位就**永久停在
+#   测试态**，玩家的 A/S/Z/X/C/D 全部失效 —— 2026-12-06 真实发生过一次。
+#   启动前先过守卫：检测到残留就自动还原（没有快照则报错并给改法），
+#   键位正常则刷新快照，供下一次被打断后还原。
+$GuardKeys = Join-Path $RepoRoot 'scripts\guard_keys.ps1'
+if (Test-Path -LiteralPath $GuardKeys) {
+    & $GuardKeys
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[abort] 键位守卫未通过，先把 [Keys_P1] 修回正常键位再跑验收。' -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
 $Exe = Join-Path $RuntimeRoot 'Ikemen_GO.exe'
 $RuntimeChar = Join-Path $RuntimeRoot 'chars\archer'
 $RuntimeDef = Join-Path $RuntimeChar 'archer.def'

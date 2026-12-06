@@ -115,6 +115,18 @@ foreach ($tok in ($Steps -split '[,;\s]+')) {
 $ScriptDir = $PSScriptRoot
 $RepoRoot = (Resolve-Path (Join-Path $ScriptDir '..\..')).ProviderPath
 $RuntimeRoot = Join-Path $RepoRoot 'engine\ikemen-go'
+
+# ★ 2026-12-06 键位守卫：本脚本会临时改写 save/config.ini 的 [Keys_P1]，
+#   靠 try/finally 还原；被打断时键位会永久停在测试态（玩家按键全部失效）。
+#   启动前先过守卫：残留自动还原（无快照则报错），正常则刷新快照。
+$GuardKeys = Join-Path $RepoRoot 'scripts\guard_keys.ps1'
+if (Test-Path -LiteralPath $GuardKeys) {
+    & $GuardKeys
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '[abort] 键位守卫未通过，先把 [Keys_P1] 修回正常键位再跑。' -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
 $Exe = Join-Path $RuntimeRoot 'Ikemen_GO.exe'
 
 if ([string]::IsNullOrWhiteSpace($OutDir)) { $OutDir = Join-Path $RepoRoot 'logs\p2\shots' }

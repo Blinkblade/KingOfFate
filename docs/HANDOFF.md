@@ -222,6 +222,7 @@ design/characters/archer/
 | 空中状态的收尾可以 `EndState(0)` | ❌ `state 0` 是站立（`physics: S`），**不应用重力**。角色在空中时切过去会永久悬停（实测 265 射完箭卡在 posY −95.56）。要写成 `if animTime = 0 && pos y >= 0 { changeState{value: 0} }`，落地后才回站立；或让状态自然结束后回跳跃状态 |
 | `posY` / `velY` 可以直接写 | ❌ ZSS 的位置触发器是**带空格**的 `pos y` / `vel y`。写成 `posY` 会在**加载期** panic（`Invalid data: posy`），症状是 `run_match_watch` 报 "no probe rows"，极易误判成探针没接上。先看 `save/logs/Ikemen_*.log` 的 `Engine error` |
 | 为了不动 `animElem` 可以重排帧序 | ❌ 把"最伸展帧"强行塞到固定元素会让动作**倒放跳帧**（262 曾是 `1,2,3,0,4,5,6,7`）。正确做法：帧按源顺序播放，把 ZSS 的 `animElem` 改到该动作真正的攻击帧。另外"reach 最大"不等于攻击帧：261 的峰值在收招、264 的 frame 6 是披风（130 世界），要取中段平滑峰并设合理上限 |
+| harness 改 `[Keys_P1]` 靠 `finally` 还原就够 | ❌ 被打断（Ctrl+C / 进程被杀 / 工具层拦截）时 `finally` 不执行，键位会**永久停在注入态**（`x=SPACE / y=RETURN / a=TAB / b=BACKSPACE / c=LSHIFT / z=LCTRL`），玩家的 A/S/Z/X/C/D 全部失效，只能手工改回 `save/config.ini`。2026-12-06 真实发生一次。现已加 `scripts/guard_keys.ps1`：启动前检测残留并从 `logs/keys_p1.snapshot.txt` 自动还原（没有快照则报错并给手工改法，绝不把注入键位当成用户自定义继续跑），键位正常则刷新快照；`verify_moves` / `inject_phases` / `framestep_probe` 三个 harness 都已接上。**用户报"按键不管用"时先查这一项** |
 
 ### 7.2 工作流纪律
 
