@@ -225,6 +225,7 @@ design/characters/archer/
 | harness 改 `[Keys_P1]` 靠 `finally` 还原就够 | ❌ 被打断（Ctrl+C / 进程被杀 / 工具层拦截）时 `finally` 不执行，键位会**永久停在注入态**（`x=SPACE / y=RETURN / a=TAB / b=BACKSPACE / c=LSHIFT / z=LCTRL`），玩家的 A/S/Z/X/C/D 全部失效，只能手工改回 `save/config.ini`。2026-12-06 真实发生一次。现已加 `scripts/guard_keys.ps1`：启动前检测残留并从 `logs/keys_p1.snapshot.txt` 自动还原（没有快照则报错并给手工改法，绝不把注入键位当成用户自定义继续跑），键位正常则刷新快照；`verify_moves` / `inject_phases` / `framestep_probe` 三个 harness 都已接上。**用户报"按键不管用"时先查这一项** |
 | 重建 SFF 后特效改色还在 | ❌ `build_archer_art.ps1` 的 `transcode` 从源包重建**整个**容器，会把 `set-sprite` 做的特效改色冲掉（特效退回蓝紫/青色）。构建脚本末尾已接上 `tools/recolor_effects.py` 自动重跑；手工重建后忘了跑就按这个症状判断 |
 | 导出特效审阅图用 `--force-palette 0` | ❌ 特效在 `asset_map.csv` 里标的是 `palette_index=source`（保留源色板），人物才是 force-palette 0。用统一色板导特效会**花屏**，那是导出方式的假象，不是素材坏了 |
+| 同一个文件里状态号可以重复 | ❌ **不行**。引擎 `compiler.go:6821` 遇到重复 StateDef 会 `Skipping duplicate` —— **只认第一份，第二份是死代码**。更坑的是批量改状态的脚本：`bounds[no]` 字典遇到重复号会被后者静默覆盖，改动全部写到死代码上、还不报错。2026-12-07 发现 `1150/1200/1300/1400/3000/3100` 各有两份，上一轮给气技加的震屏和特效**一个都没生效**。**批量改 ZSS 前必须先查重号**（`grep -c '^\[StateDef N;'`），改完确认 `unique == total` |
 
 ### 7.2 工作流纪律
 
