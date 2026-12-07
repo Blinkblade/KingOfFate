@@ -226,6 +226,9 @@ design/characters/archer/
 | 重建 SFF 后特效改色还在 | ❌ `build_archer_art.ps1` 的 `transcode` 从源包重建**整个**容器，会把 `set-sprite` 做的特效改色冲掉（特效退回蓝紫/青色）。构建脚本末尾已接上 `tools/recolor_effects.py` 自动重跑；手工重建后忘了跑就按这个症状判断 |
 | 导出特效审阅图用 `--force-palette 0` | ❌ 特效在 `asset_map.csv` 里标的是 `palette_index=source`（保留源色板），人物才是 force-palette 0。用统一色板导特效会**花屏**，那是导出方式的假象，不是素材坏了 |
 | 同一个文件里状态号可以重复 | ❌ **不行**。引擎 `compiler.go:6821` 遇到重复 StateDef 会 `Skipping duplicate` —— **只认第一份，第二份是死代码**。更坑的是批量改状态的脚本：`bounds[no]` 字典遇到重复号会被后者静默覆盖，改动全部写到死代码上、还不报错。2026-12-07 发现 `1150/1200/1300/1400/3000/3100` 各有两份，上一轮给气技加的震屏和特效**一个都没生效**。**批量改 ZSS 前必须先查重号**（`grep -c '^\[StateDef N;'`），改完确认 `unique == total` |
+| `type: A` 的状态可以站在地上 | ❌ 引擎会把「空中状态却在地面」判为已落地，**立刻把状态切走**，表现是 `STATE-MISS`（探针抓不到这个状态）。需要「先站着蓄力再起跳」时，状态头写 `type: S; physics: N`，起跳瞬间用 `statetypeSet{statetype: A; physics: A}` 切空中。265 踩过 |
+| 投射物可以用 `projangle` 旋转 | ❌ 编译器 `bytecode.go:8055-8075` 的 projectile 参数表里**没有** `projangle`（它只存在于 `ProjVar(projangle)` 查询里）。写进 `projectile{}` 是未知参数，会让整个状态编译失败。箭身要斜只能**自己把精灵画成飞行方向**（265 的 45° 斜箭 = 程序绘制 + `set-sprite` 追加 2700）。同理 `angle` 只对 explod/角色有效 |
+| 箭能命中就说明参数没问题 | ❌ 旧箭 1005 的判定框有 196 世界宽，即使飞行路线已经够不到对手也能「隔空」命中。改箭的精灵/判定框后必须**重新实测命中**，并按 `落地时间 × 水平速度` 核对箭是否飞得到对手（265 用 `velocity 6,9` 时箭在对手面前落地 = 0 伤害） |
 
 ### 7.2 工作流纪律
 

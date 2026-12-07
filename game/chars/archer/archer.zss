@@ -995,25 +995,30 @@ call EndState(0);
 #   动画：SFF 组 2650（源包 action 1000 拉弓 14 帧，含放箭与收招）。
 #   不耗气 / lv2 / 31 tick；箭可被走位或跳跃躲开，不是必中。
 [StateDef 265;
-type: A; movetype: A; physics: A;
+type: S; movetype: A; physics: N;
 juggle: 2; velset: 0, 0; ctrl: 0;
 anim: 265;
 poweradd: 15;
 sprpriority: 2;]
 
-# ★ 2026-12-07 修：这一招要的是**后跳**（向后跳起 + 空中拉弓 + 斜下射箭），
-#   之前只退 6px（4 tick × 1.5），看起来就是原地小跳，完全不是这个动作。
-#   现在：x 方向连续后退 10 tick × 5 = 50px，y 只在第 1 tick 给初速
-#   （每 tick 重置 y 会变成匀速上升、跳到 108px 且落不了地 —— 11-25 踩过）。
-#   apex ≈ 7.5²/(2×0.44) ≈ 64px、滞空 ≈ 34 tick，与本状态 30 tick 对齐。
-if time < 1 {
-    velSet{x: -5; y: -7.5}
+# ★ 2026-12-07 重做（负责人反馈）：
+#   ① 之前是「直着跳起来 + 水平平移 + 半空急停 + 垂直下落」，不是后跳；
+#   ② 动画用的是站姿拉弓，没有蹬地起跳的姿势；
+#   ③ 箭身是水平的、飞行却是斜的，看起来像横着飘。
+#   现在：先下蹲蓄力 6 tick（站立物理，不动）→ tick 6 切空中物理并给一次
+#   起跳初速 → x 速度全程保持到落地，y 完全交给重力 ⇒ 真正的斜抛物线。
+#   ★ 之前把下蹲写成 type: A（空中状态）站在地上，引擎判定"空中却在地面"
+#     会立刻切到落地状态，探针根本抓不到 265（STATE-MISS）—— 必须用
+#     type: S + physics: N 起手，再用 statetypeSet 切空中。
+if time < 6 {
+    velSet{x: 0; y: 0}
 }
-if time >= 1 && time < 10 {
-    velSet{x: -5}
+if time = 6 {
+    statetypeSet{statetype: A; physics: A}
+    velSet{x: -2.2; y: -7}
 }
-if time >= 10 {
-    velSet{x: 0}
+if time >= 7 {
+    velSet{x: -2.2}
 }
 
 if time = 0 {
@@ -1022,7 +1027,7 @@ if time = 0 {
 }
 
 # 拉满→放箭那一 tick 的弓弦/箭头光
-if time = 17 {
+if time = 26 {
     explod{
         anim: 7250; ID: 8105;
         postype: p1; pos: 55, -75;
@@ -1033,14 +1038,14 @@ if time = 17 {
 }
 
 # ★ 第 10 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
-if animElem = 10 && var(10) = 0 {
+if animElem = 14 && var(10) = 0 {
     var(10) := 1;
     projectile{
-        projanim: 1005;
+        projanim: 2700;      # 斜向箭（引擎不支持 projangle，箭身按飞行方向绘制）
         projid: 2650;
         postype: p1;
-        offset: 60, -80;
-        velocity: 8, 6;
+        offset: 55, -80;
+        velocity: 8, 8;
         projhits: 1;
         projremovetime: 90;
         projpriority: 3;

@@ -552,3 +552,6 @@ target_group,target_image,source_group,source_image,action,notes,palette_index
 2670,6,1550,6,,2026-11-11 full source animation 退回旋蹴 俯冲 full frame 6,
 2670,7,1550,7,,2026-11-11 full source animation 退回旋蹴 俯冲 full frame 7,
 2670,8,1550,8,,2026-11-11 full source animation 退回旋蹴 俯冲 full frame 8,
+2680,0,40,2,,2026-12-07 takeoff crouch (source jump anim 40) frame 2,
+2680,1,40,3,,2026-12-07 takeoff crouch (source jump anim 40) frame 3,
+2680,2,40,4,,2026-12-07 takeoff crouch (source jump anim 40) frame 4,
