@@ -555,3 +555,7 @@ target_group,target_image,source_group,source_image,action,notes,palette_index
 2680,0,40,2,,2026-12-07 takeoff crouch (source jump anim 40) frame 2,
 2680,1,40,3,,2026-12-07 takeoff crouch (source jump anim 40) frame 3,
 2680,2,40,4,,2026-12-07 takeoff crouch (source jump anim 40) frame 4,
+2681,0,40,0,,2026-12-10 real takeoff (crouch) source 40,0,
+2681,1,40,1,,2026-12-10 real takeoff (crouch) source 40,1,
+2681,2,40,2,,2026-12-10 real takeoff (rise) source 40,2,
+2681,3,40,3,,2026-12-10 real takeoff (rise) source 40,3,

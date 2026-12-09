@@ -1001,24 +1001,31 @@ anim: 265;
 poweradd: 15;
 sprpriority: 2;]
 
-# ★ 2026-12-07 重做（负责人反馈）：
-#   ① 之前是「直着跳起来 + 水平平移 + 半空急停 + 垂直下落」，不是后跳；
-#   ② 动画用的是站姿拉弓，没有蹬地起跳的姿势；
-#   ③ 箭身是水平的、飞行却是斜的，看起来像横着飘。
-#   现在：先下蹲蓄力 6 tick（站立物理，不动）→ tick 6 切空中物理并给一次
-#   起跳初速 → x 速度全程保持到落地，y 完全交给重力 ⇒ 真正的斜抛物线。
-#   ★ 之前把下蹲写成 type: A（空中状态）站在地上，引擎判定"空中却在地面"
-#     会立刻切到落地状态，探针根本抓不到 265（STATE-MISS）—— 必须用
-#     type: S + physics: N 起手，再用 statetypeSet 切空中。
+# ★ 2026-12-10 再改（负责人反馈）：之前「只是普通 C 的拉弓动作 + 向上平移后退」，
+#   不是后跳。原因是 ① 下蹲帧映射错了（拿的是上升帧 40,2-4），
+#   ② 空中播的是站姿拉弓，脚踩在地上。
+#   现在：① 起跳帧改用源包 action 40（40,0-1 下蹲）+ action 41（40,2-3 上升）；
+#         ② 空中用 angleSet 让身体**后仰**，站姿拉弓读起来就是「空中后仰拉弓」。
+#   角度分段写（状态级 angleSet 每 tick 会写回，不能只写一次）。
 if time < 6 {
     velSet{x: 0; y: 0}
+    angleSet{value: 0}
 }
 if time = 6 {
     statetypeSet{statetype: A; physics: A}
     velSet{x: -2.2; y: -7}
 }
-if time >= 7 {
+if time >= 7 && time < 22 {
     velSet{x: -2.2}
+    angleSet{value: -22}
+}
+if time >= 22 && time < 30 {
+    velSet{x: -2.2}
+    angleSet{value: -12}
+}
+if time >= 30 {
+    velSet{x: -2.2}
+    angleSet{value: 0}
 }
 
 if time = 0 {
@@ -1027,7 +1034,7 @@ if time = 0 {
 }
 
 # 拉满→放箭那一 tick 的弓弦/箭头光
-if time = 26 {
+if time = 22 {
     explod{
         anim: 7250; ID: 8105;
         postype: p1; pos: 55, -75;
@@ -1038,7 +1045,7 @@ if time = 26 {
 }
 
 # ★ 第 10 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
-if animElem = 14 && var(10) = 0 {
+if animElem = 8 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 2700;      # 斜向箭（引擎不支持 projangle，箭身按飞行方向绘制）

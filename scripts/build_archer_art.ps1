@@ -25,5 +25,11 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $Python (Join-Path $repo 'tools\recolor_effects.py')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+# ★ 2026-12-10：265 的 45° 斜向箭是程序绘制、用 set-sprite **追加**的
+#   （2700,0 不在 asset_map.csv 里），transcode 重建同样会冲掉它。
+#   引擎 projectile 没有角度参数，箭身只能自己画成飞行方向。
+& $Python (Join-Path $repo 'tools\make_arrow_sprite.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 Write-Host 'Archer art rebuilt and verified. Sync game content before launching.'
 exit 0
