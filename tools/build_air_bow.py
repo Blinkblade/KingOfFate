@@ -103,6 +103,33 @@ def compose(source, pose):
                 format=0, payload=bytes(buf))
 
 
+def draw_sword(entry):
+    """Keep the hand and bow fixed. Unfold the exposed point as the string draws."""
+    n = entry["number"]
+    buf = bytearray(entry["payload"])
+    w = entry["width"]
+    ax = entry["axis_x"]
+    if n in range(7, 11):
+        old, new = [(193, 165), (218, 179), (244, 197), (243, 218)][n-7]
+        # Beyond the bow only the four dedicated blade colours move.
+        for row in range(0, len(buf), w):
+            start = row + ax + 136
+            end = row + ax + old + 1
+            strip = buf[start:end]
+            if not any(v in (45, 52, 53, 76) for v in strip):
+                continue
+            for i, v in enumerate(strip):
+                if v in (45, 52, 53, 76):
+                    buf[start+i] = 0
+            for i in range(new-135):
+                v = strip[round(i*(old-136)/(new-136))]
+                if v in (45, 52, 53, 76):
+                    buf[start+i] = v
+    # Cool steel on the lit face, keep the dark return and the open flutes.
+    entry["payload"] = bytes(buf).translate(bytes.maketrans(bytes([45,76]), bytes([76,13])))
+    entry.pop("link", None)
+
+
 def main():
     source = sff.Sff.load(str(TARGET))
     entries = []
@@ -116,6 +143,8 @@ def main():
                             payload=source._resolve_pixels(sprite)[1]))
         if sprite.is_linked:
             entries[-1]["link"] = sprite.linked_source_index
+        if sprite.group == 3000 and 2 <= sprite.number <= 11:
+            draw_sword(entries[-1])
     entries.extend(compose(source, pose) for pose in POSES)
     temp = TARGET.with_suffix(".airbow.tmp")
     temp.write_bytes(sffwrite.build_sff_v2(entries, [p.colours for p in source.palettes]))

@@ -1,5 +1,7 @@
 # KingOfFate — 当前进展总览
 
+> [D 伪·螺旋剑抽剑、引弦拉长和离弦对齐](iterations/20261212-archer-draw.md)
+
 > [D 单发伪·螺旋剑、两段范围爆炸与细刃剑雨](iterations/20261212-archer-spiral.md)
 
 > [Archer 全特效风格统一与动态对照](iterations/20261212-archer-style.md)

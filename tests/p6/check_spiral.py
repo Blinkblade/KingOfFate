@@ -9,18 +9,19 @@ ignoreHitPause if roundState = 2 {
     }
     if playerNo = 2 {
         if gameTime = [221,277] {assertSpecial{flag: autoGuard}}
-        if gameTime = 296 {assertInput{flag: U}}
-        if gameTime = [371,391] || gameTime = [440,458] {posSet{x: -138}}
+        if gameTime = 304 {assertInput{flag: U}}
+        if gameTime = [379,399] || gameTime = [448,466] {posSet{x: -138}}
     }
     if playerNo = 1 {
         if (gameTime - 12) % 63 = 18 {powerSet{value: 2000}}
         if (gameTime - 12) % 63 = 20 && gameTime < 450 {assertInput{flag: z}}
         printToConsole{
-            text: "WHIFF,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f";
+            text: "WHIFF,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%.2f";
             params: gameTime, stateNo, time, p2Life, power, numProj,
                     cond(numProjID(3001),projVar(3001,0,anim),0),
                     cond(numProjID(3001),projVar(3001,0,animelem),0),
-                    cond(numProjID(3001),projVar(3001,0,vel x),0.0),p2Dist x
+                    cond(numProjID(3001),projVar(3001,0,vel x),0.0),p2Dist x,
+                    cond(numProjID(3001),projVar(3001,0,pos y),0.0)
         }
     }
 }
@@ -46,8 +47,10 @@ def check():
         if max(row[5] for row in window) != 1 or window[-1][5]:
             raise AssertionError(f"{scenario}: missing, duplicate or lingering projectile")
         flight = [row for row in window if row[6]==3005]
-        if not flight or flight[0][2]!=17:
+        if not flight or flight[0][2]!=25:
             raise AssertionError(f"{scenario}: unexpected release tick")
+        if any(abs(row[10]+108) > .5 for row in flight):
+            raise AssertionError(f"{scenario}: flight off the bow axis")
         blast = [row for row in window if row[6]==3006]
         if bool(blast) != (35 in expected):
             raise AssertionError(f"{scenario}: detonation must follow a direct hit")

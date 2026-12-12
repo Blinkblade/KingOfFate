@@ -1993,7 +1993,7 @@ call EndState(0);
 
 
 # ============================================================================
-# D / 800. Wind up, then loose one spiral sword on the bow release at t16.
+# D / 800. Wind up, then loose one spiral sword on the bow release at t24.
 # On hit the same projectile becomes two stationary blast pulses (see -3).
 [StateDef 3000;
 type: S; movetype: A; physics: S;
@@ -2007,20 +2007,20 @@ if time = 0 {
     call AtkInit(4);
     call ProjInit();
 }
-if animElem = 5 {
+if animElem = 8 {
     explod{
         anim: 7240; ID: 7240;
-        postype: p1; pos: 26, -83;
-        scale: 0.4, 0.4;
+        postype: p1; pos: 54, -108;
+        scale: 0.27, 0.27;
         bindtime: -1; removetime: -2;
-        ownpal: 1; sprpriority: 3; removeongethit: 1;
+        ownpal: 1; sprpriority: 1; removeongethit: 1;
     }
 }
 if animElem = 13 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 3005; projid: 3001;
-        postype: p1; offset: 70, -85;
+        postype: p1; offset: 70, -108;
         velocity: 8, 0;
         projhits: 3; projmisstime: 3;
         projremovetime: 100; projpriority: 3; projsprpriority: 3;
@@ -2036,7 +2036,7 @@ if animElem = 13 && var(10) = 0 {
         air.velocity: -2, -2; air.hittime: 24;
     }
     explod{
-        anim: 7250; ID: 9300; postype: p1; pos: 72, -85;
+        anim: 7250; ID: 9300; postype: p1; pos: 54, -108;
         scale: 0.29, 0.29; bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }

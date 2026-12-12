@@ -44,7 +44,7 @@ class MotionTests(unittest.TestCase):
         self.assertIn("projhits: 3;", state)
         self.assertIn("if animElem = 13 && var(10) = 0", state)
         frames = ACTIONS.action(3000).elements
-        self.assertEqual(sum(f.time for f in frames[:12]), 16)
+        self.assertEqual(sum(f.time for f in frames[:12]), 24)
         self.assertEqual(frames[12].image, 12)
         self.assertEqual(sum(f.time for f in frames), 40)
         blast = ACTIONS.action(3006).elements
@@ -54,6 +54,25 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
             for rect in f.clsn1:
                 self.assertEqual(rect.left+rect.right, 2*f.x)
+
+    def test_draw_to_flight_alignment(self):
+        # Measure the outermost opaque point beyond the bow, in sprite pixels.
+        def point(group, number):
+            sp = SPRITES.sprite(group, number)
+            if group == 3000:  # Exclude the raised bow at the right of pose 7.
+                alpha = [v in (52, 53, 76) for v in SPRITES._resolve_pixels(sp)[1]]
+            else:
+                alpha = SPRITES.rgba(sp)[0][3::4]
+            return max((i % sp.width - sp.axis_x, i // sp.width - sp.axis_y)
+                       for i, a in enumerate(alpha) if a)
+
+        tips = [point(3000, n) for n in range(7, 12)]
+        self.assertEqual([x for x, y in tips], [165, 179, 197, 218, 241])
+        release_y = round(tips[-1][1] * .48)
+        self.assertIn(f"offset: 70, {release_y};", STATES[3000])
+        self.assertIn(f"pos: 54, {release_y};", STATES[3000])
+        for frame in ACTIONS.action(3005).elements:
+            self.assertEqual(point(frame.group, frame.image), (frame.clsn1[0].right, 0))
 
     def test_ubw_layers(self):
         self.assertEqual(STATES[3100].count("projectile{"), 10)

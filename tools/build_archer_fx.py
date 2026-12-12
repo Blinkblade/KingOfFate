@@ -207,42 +207,30 @@ def ground(group, frame, count):
     return canvas.render(1-.95*t,.07)
 
 
-def spiral(frame):
-    """A tapered double helix. Depth-sort the flutes as the sprite turns."""
-    c = Canvas(392,144,(224,72))
-    for sign in (-1,1):
-        c.poly([(-197,sign*13),(-32,sign*3),(70,0),(-54,sign*10)],(*RED,127))
-        for i in range(5):
-            x = -76-(i*17+frame*6)%91
-            c.line([(x,sign*(6+i*3)),(x+32,sign*(4+i*2))],(*STEEL,135),1)
-    c.line([(-57,0),(-8,0)],DARK,9)
-    for x in range(-55,-10,5):
-        c.line([(x,-3),(x+3,3)],COPPER,2)
-    for side in (-1,1):
-        c.poly([(-18,0),(-24,side*21),(-6,side*11),(5,0)],BLOOD)
-        c.line([(-24,side*21),(-6,side*11),(5,0)],STEEL,2)
-    c.poly([(-12,-14),(60,-10),(135,0),(60,10),(-12,14)],DARK)
-    c.line([(-10,0),(134,0)],RED,5)
-
-    def section(u):
-        a = (u+10)*TAU/55 + frame*TAU/3
-        taper = ((135-u)/145)**.68
-        return math.sin(a)*10*taper, 9*taper, math.cos(a)
-
-    # A broad turning plane over a dark, solid core with one hot cutting edge.
-    for x in range(-10,135):
-        y,r,z = section(x)
-        yy,rr,_ = section(x+1)
-        k = (z+1)*.5
-        color = (round(53+129*k),round(55+131*k),round(78+132*k))
-        c.poly([(x,y-r),(x+1,yy-rr),(x+1,yy+rr),(x,y+r)],color)
-        c.line([(x,y-r),(x+1,yy-rr)],LIGHT if z>0 else STEEL,2)
-        c.line([(x,y+r),(x+1,yy+rr)],BLOOD,2)
-        c.line([(x,y+r*.53),(x+1,yy+rr*.53)],DARK,1)
-        if z<0:
-            c.line([(x,-y),(x+1,-yy)],(252,67,41),2)
-    c.line([(113,-3),(135,0),(113,3)],LIGHT,1.6)
-    return c.render(glow=.27)
+def spiral(bank, frame):
+    """Lift the actual full-draw blade, aligning its point with Clsn1.right."""
+    pose = bank.sprite(3000, 11)
+    data = bank._resolve_pixels(pose)[1]
+    palette = bank.palettes[pose.pal_index].colours
+    image = Image.new("RGBA", (416, 64))
+    pen = ImageDraw.Draw(image)
+    ox, oy = 264, 32
+    for side in (-1, 1):
+        for i in range(3):
+            x = ox - 244 + i*44 - frame*8
+            y = oy + side*(7 + i*3)
+            pen.polygon([(x,y), (x+96,y-side*3), (x+56,y-side*3)], (*RED, 146))
+    for x in range(-75, 242):
+        # Continue the grip through the area occluded by the drawing hand.
+        u = -50 if -43 <= x <= 5 else x
+        for y in range(-8, 9):
+            v = data[(pose.axis_y-224+y)*pose.width + pose.axis_x+u]
+            if v in (52, 53, 76, 13):
+                rgb = palette[v][:3]
+                if v == 76 and abs(x-50-frame*57) < 10:
+                    rgb = LIGHT
+                image.putpixel((ox+x-106, oy+y), (*rgb, 255))
+    return image, (ox, oy)
 
 
 def detonation(frame):
@@ -363,7 +351,7 @@ def sprites():
     for i in range(len(MODELS)):
         yield 3120,i,sword(bank,i)
     for i in range(3):
-        yield 3005,i,spiral(i)
+        yield 3005,i,spiral(bank,i)
     for i in range(12):
         yield 3006,i,detonation(i)
     for group in (1005,1205,2700):
