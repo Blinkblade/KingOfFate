@@ -1,6 +1,6 @@
 # KingOfFate — 当前进展总览
 
-> **2026-12-12 · 待实施**　[Archer 首个正式角色精修计划书](P6.5-archer-polish-plan.md) · [实战基线与证据](iterations/20261212-archer-match-review.md)。先验证并修复 AI 低于 400 气仍能进入升斩的问题，再分批复测距离选择、37 个战斗状态和声音。
+> **2026-12-13 · A 已完成**　[精修计划书](P6.5-archer-polish-plan.md) · [公平性修复与实战回归](iterations/20261213-archer-power.md)。气量边界 72/72，左右各两场共 50 次气技无越界。下一批 B1 距离判断待开始。
 
 > [D 伪·螺旋剑银色锥刃与箭形对照](iterations/20261212-archer-silver.md)
 

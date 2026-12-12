@@ -220,6 +220,9 @@ if roundState = 2 && !aiLevelF {
     #   ★ 必须排在最前面：它比"单独 C / 单独 D"更窄，写反了就永远轮不到
     #   ★ 不支持前摇取消：2000 + 100 手续费 = 2100 > 气槽上限 2000
     # ========================================================================
+    # 同按和方向指令即使气量不足，也不能退回单键技能扣气。
+    let singleGas = command != "GAS_CZ";
+    let neutralC = command != "GAS_FC" && command != "GAS_BC" && command != "GAS_DC";
     if command = "GAS_CZ" && power >= 2000 && $canLv4 {
         changeState{value: 3100}
     }
@@ -233,21 +236,21 @@ if roundState = 2 && !aiLevelF {
     #     总纲要求"被反制不能是纯挫败"，这是攻击侧的版本。
     #     判断见 CanCancelStartup()：只有 lv1/lv2、var(4) = 0、time >= 2。
     # ========================================================================
-    if command = "GAS_FZ" && (($canLv4 && power >= 600) || ($canStartup && power >= 700)) {
+    if command = "GAS_FZ" && $singleGas && (($canLv4 && power >= 600) || ($canStartup && power >= 700)) {
         if $canStartup {
             powerAdd{value: -100}     # T3 手续费（技能本身的 600 在状态里扣）
         }
         changeState{value: 1300}
     }
 
-    if command = "GAS_DZ" && (($canLv4 && power >= 600) || ($canStartup && power >= 700)) {
+    if command = "GAS_DZ" && $singleGas && (($canLv4 && power >= 600) || ($canStartup && power >= 700)) {
         if $canStartup {
             powerAdd{value: -100}
         }
         changeState{value: 1400}
     }
 
-    if command = "GAS_Z" && (($canLv4 && power >= 800) || ($canStartup && power >= 900)) {
+    if command = "GAS_Z" && $singleGas && (($canLv4 && power >= 800) || ($canStartup && power >= 900)) {
         if $canStartup {
             powerAdd{value: -100}
         }
@@ -259,28 +262,28 @@ if roundState = 2 && !aiLevelF {
     #   C 射箭 / ↓C 斜下射 / →C 升斬 / ←C 后撤投剑
     #   ★ T3 同②：也能从普通技的前摇取消进来（+100 手续费）
     # ========================================================================
-    if command = "GAS_BC" && (($canLv3 && power >= 400) || ($canStartup && power >= 500)) {
+    if command = "GAS_BC" && $singleGas && (($canLv3 && power >= 400) || ($canStartup && power >= 500)) {
         if $canStartup {
             powerAdd{value: -100}
         }
         changeState{value: 1200}
     }
 
-    if command = "GAS_FC" && (($canLv3 && power >= 400) || ($canStartup && power >= 500)) {
+    if command = "GAS_FC" && $singleGas && (($canLv3 && power >= 400) || ($canStartup && power >= 500)) {
         if $canStartup {
             powerAdd{value: -100}
         }
         changeState{value: 1100}
     }
 
-    if command = "GAS_DC" && (($canLv3 && power >= 300) || ($canStartup && power >= 400)) {
+    if command = "GAS_DC" && $singleGas && (($canLv3 && power >= 300) || ($canStartup && power >= 400)) {
         if $canStartup {
             powerAdd{value: -100}
         }
         changeState{value: 1150}
     }
 
-    if command = "GAS_C" && (($canLv3 && power >= 300) || ($canStartup && power >= 400)) {
+    if command = "GAS_C" && $singleGas && $neutralC && (($canLv3 && power >= 300) || ($canStartup && power >= 400)) {
         if $canStartup {
             powerAdd{value: -100}
         }

@@ -31,7 +31,7 @@ if roundState = 2 && playerNo = 1 {
 """
 
 
-def run(probe=PROBE, log=LOG):
+def run(probe=PROBE, log=LOG, *, ai=0, ai_fixture=None):
     log.parent.mkdir(exist_ok=True, parents=True)
     env = os.environ.copy()
     dll = Path("D:/msys64/mingw64/bin")
@@ -42,13 +42,15 @@ def run(probe=PROBE, log=LOG):
         for src in BASE.parent.iterdir():
             if src.is_file():
                 shutil.copyfile(src, folder/src.name)
+        if ai_fixture is not None:
+            (folder/"AI.zss").write_text(ai_fixture, "utf8")
         definition = BASE.with_suffix(".def").read_text("utf8")
         (folder/(folder.name+".def")).write_text(
             definition.replace("\nstcommon =", "\nst5 = whiff.zss\nstcommon ="), "utf8")
         (folder/"whiff.zss").write_text(probe, "utf8")
         cmd = [str(ENGINE/"Ikemen_GO.exe"), "-p1", folder.name, "-p2", folder.name,
                "-s", "stage0", "-rounds", "1", "-time", "-1", "-windowed",
-               "-p1.ai", "0", "-p2.ai", "0"]
+               "-p1.ai", str(ai), "-p2.ai", "0"]
         with log.open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=ENGINE, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
