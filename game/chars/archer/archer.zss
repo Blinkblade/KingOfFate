@@ -990,7 +990,7 @@ anim: 265;
 poweradd: 15;
 sprpriority: 2;]
 
-# AngleDraw 同时设置角度和绘制标志。起跳后仰，在离弦前回正使弓手贴近箭尾。
+# 腾空弓姿由 2690 提供，腰部沿跳跃轨迹运动。
 if time < 6 {
     velSet{x: 0; y: 0}
 }
@@ -999,10 +999,6 @@ if time = 6 {
     velSet{x: -2.2; y: -7}
 }
 if time >= 7 { velSet{x: -2.2} }
-if time >= 6 && time < 12 { angleDraw{value: (time - 6) * 4} }
-if time >= 12 && time < 18 { angleDraw{value: 22 - (time - 12) * 2} }
-if time >= 18 && time < 22 { angleDraw{value: (22 - time) * 3} }
-if time >= 22 && time < 27 { angleDraw{value: (27 - time) * 1.5} }
 
 if time = 0 {
     call AtkInit(2);
@@ -1020,8 +1016,8 @@ if time = 22 {
     }
 }
 
-# ★ 第 11 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
-if animElem = 11 && var(10) = 0 {
+# ★ 第 12 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
+if animElem = 12 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 2700;      # 斜向箭（引擎不支持 projangle，箭身按飞行方向绘制）

@@ -46,7 +46,13 @@ class MotionTests(unittest.TestCase):
                 index = int(trigger[1]) - 1
                 self.assertEqual(sum(f.time for f in frames[:index]), tick)
                 self.assertEqual(frames[index].image, 9)
-        self.assertIn("angleDraw{", STATES[265])
+        self.assertNotIn("angledraw", STATES[265].lower())
+        draw = [f for f in ACTIONS.action(265).elements if f.group == 2690]
+        self.assertEqual([f.image for f in draw], list(range(3, 12)))
+        for frame in draw:
+            sprite = SPRITES.sprite(frame.group, frame.image)
+            self.assertEqual((sprite.format, sprite.pal_index), (0, 0))
+            self.assertLess(sprite.height, sprite.axis_y, "boots must clear the AIR axis")
 
     def test_dodge_window(self):
         for n in (110, 115, 117):

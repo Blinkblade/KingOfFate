@@ -49,8 +49,8 @@ LEN = 150.0
 TIP = (TAIL[0] + UX * LEN, TAIL[1] + UY * LEN)
 
 SHAFT_W = 4.0
-HEAD_W = 16.0
-HEAD_LEN = 38.0
+HEAD_W = 14.0
+HEAD_LEN = 34.0
 FLETCH_LEN = 30.0
 TRAIL_LEN = 46.0
 GLOW = 5.0
@@ -93,8 +93,8 @@ def render():
     buf = [(0, 0, 0, 0)] * (W * H)
     for y in range(H):
         for x in range(W):
-            d, t = seg_dist(x, y, TAIL[0], TAIL[1], TIP[0], TIP[1])
-            along = t * LEN
+            d, _ = seg_dist(x, y, TAIL[0], TAIL[1], TIP[0], TIP[1])
+            along = (x - TAIL[0]) * UX + (y - TAIL[1]) * UY
             px = x - TAIL[0]
             py = y - TAIL[1]
             side = px * PX + py * PY          # signed distance across the shaft
@@ -112,28 +112,31 @@ def render():
                     if fa > 0:
                         buf[y * W + x] = blend(buf[y * W + x], WHITE, fa)
 
-            # 3) fletching: three small blades near the tail
-            if FLETCH_LEN * 0.15 < along < FLETCH_LEN:
-                k = 1.0 - abs(along - FLETCH_LEN * 0.55) / (FLETCH_LEN * 0.45)
-                reach = 9.0 * k
-                if abs(side) < reach and abs(side) > 1.0:
-                    buf[y * W + x] = blend(buf[y * W + x], CRIMSON_HI, 235)
+            # Split swept vanes with a bright edge, dark shaft and gold wraps.
+            radius = abs(side)
+            if -6 < along < FLETCH_LEN and radius < (FLETCH_LEN-along)*0.36:
+                if along > radius - 7:
+                    colour = GOLD if along < radius - 4 else CRIMSON
+                    buf[y * W + x] = (*colour, 255)
 
-            # 4) arrow head
-            if along > LEN - HEAD_LEN:
-                k = (LEN - along) / HEAD_LEN
-                half = HEAD_W * k
-                if abs(side) <= half:
-                    a = 255 if abs(side) <= half - 1.5 else int(255 * (half - abs(side)) / 1.5)
-                    col = GOLD_HI if abs(side) < half * 0.28 else GOLD
-                    buf[y * W + x] = blend(buf[y * W + x], col, a)
-                    continue
-
-            # 5) shaft with a centre highlight
-            if d <= SHAFT_W:
-                a = 255 if d <= SHAFT_W - 1.2 else int(255 * (SHAFT_W - d) / 1.2)
-                col = CRIMSON_HI if abs(side) < 1.1 else CRIMSON
-                buf[y * W + x] = blend(buf[y * W + x], col, a)
+            if 0 <= along <= LEN:
+                back = LEN - along
+                half = HEAD_W * back / HEAD_LEN
+                if back <= HEAD_LEN and radius <= half and back < 24 + radius:
+                    # Barbed silhouette, bevel and central ridge.
+                    colour = (58, 17, 38) if half-radius < 1.7 else GOLD
+                    if radius < half * .21:
+                        colour = WHITE
+                    elif side < 0 and radius < half * .82:
+                        colour = GOLD_HI
+                    buf[y * W + x] = (*colour, 255)
+                elif radius < SHAFT_W + 1:
+                    colour = (48, 12, 34) if radius >= SHAFT_W else CRIMSON
+                    if radius <= 1.1:
+                        colour = WHITE
+                    if 27 <= along <= 30 or 108 <= along <= 111 or 115 <= along <= 119:
+                        colour = GOLD
+                    buf[y * W + x] = (*colour, 255)
 
     out = bytearray(W * H * 4)
     for i, (r, g, b, a) in enumerate(buf):

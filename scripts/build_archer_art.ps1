@@ -19,6 +19,10 @@ foreach ($name in @('uc2p', 'fsd2p', 'FGO', 'Archer', 'uc2p', 'fsd2p', 'FGO', 'A
 & $Python $packer transcode $source --out $output --remap $mapping --force-palette 0 @selection
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+# Composite group 2690 while all body sprites still use the indexed palette.
+& $Python (Join-Path $repo 'tools\build_air_bow.py')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 # ★ 2026-12-06：transcode 从源包重建整个容器，**特效改色会被冲掉**，必须重跑。
 #   改色把 7190~7280 从蓝紫/青/粉统一到角色主题色（绯红/金/暖白），
 #   写成 PNG RGBA 后不再依赖色板槽。详见 tools/recolor_effects.py。
