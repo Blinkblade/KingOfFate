@@ -724,7 +724,7 @@ $Moves = @(
     (New-Move 1100 '升斬 →C' '→+C' @(@{ Do = 'tap'; Keys = 'fwd+C'; Ms = 80 }))
     (New-Move 1200 '后撤投剑 ←C' '←+C' @(@{ Do = 'tap'; Keys = 'back+C'; Ms = 80 }))
     # ---- 大型气技 ----
-    (New-Move 3000 '幻想崩坏 D' 'D' @(@{ Do = 'tap'; Keys = 'D'; Ms = 80 }) -Dist far -DmgRule min -Note '42x3，命中段数取决于位置')
+    (New-Move 3000 '幻想崩坏 D' 'D' @(@{ Do = 'tap'; Keys = 'D'; Ms = 80 }) -Dist far -Dmg 126 -Proj 1 -Note '伪·螺旋剑单发，直击与两次范围爆炸各 42')
     (New-Move 1300 '突进斩 →D' '→+D' @(@{ Do = 'tap'; Keys = 'fwd+D'; Ms = 80 }) -Dist mid -DisplAt 220 -Note '推进 12 tick × 7.5；中距走位防全量连续跑的位置漂移')
     (New-Move 1400 '跳劈下压 ↓D' '↓+D' @(@{ Do = 'tap'; Keys = 'down+D'; Ms = 80 }))
 
@@ -1361,6 +1361,8 @@ try {
                 [void](Wait-State $mv.Entry 1600)
                 [void](Release-All)
                 [void](Wait-P1Ctrl $MoveTimeoutMs)
+                # At maximum distance the second blast can land after recovery.
+                if ($mv.State -eq 3000) { [void](Wait-Ticks 20) }
                 [void](Wait-Grounded 3000)
                 [void](Read-ProbeRows)
                 $to = $script:Rows.Count - 1

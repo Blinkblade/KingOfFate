@@ -40,6 +40,12 @@ def mix(a,b,t):
 def sword(bank, index):
     src, length, grip, width, span, lean, style = MODELS[index]
     far = index >= 10
+    # Twelve straight, cold-steel blades among six heavier silhouettes.
+    slender = index in (0,1,2,4,5,6,9,10,11,13,15,17)
+    if slender:
+        width = max(6, round(length*.044))
+        grip = max(54, round(grip*.84))
+        span = round(span*.81)
     sp = bank.sprite(3105,src)
     art = Image.frombytes('RGBA',(sp.width,sp.height),bank.rgba(sp)[0])
     # Read each row separately so the source tilt is applied exactly once.
@@ -54,6 +60,8 @@ def sword(bank, index):
         brass,ivory = (81,84,99),(184,194,208)
     if style in (3,5):
         brass,ivory = (110,50,43),(196,140,111)
+    if slender:
+        steel,brass,ivory = (181,198,219),(86,93,109),(194,205,210)
     image = Image.new('RGBA',(220,length+grip+8))
     draw = ImageDraw.Draw(image)
     def pt(x,y):
@@ -74,6 +82,8 @@ def sword(bank, index):
         line([(-r,y+1),(0,y+r*.5)],brass)
     # Facets follow source pixels with a reflected band of warm light across the steel.
     edge = EDGES[style]
+    if slender:
+        edge = [(0,.83),(.09,1),(.72,.74),(.89,.46),(1,0)]
     for y in range(length+1):
         t = y/length
         (a,wa),(b,wb) = next((a,b) for a,b in zip(edge,edge[1:]) if b[0]>=t)
@@ -84,9 +94,13 @@ def sword(bank, index):
             base = row[round((u+1)*.5*(len(row)-1))]
             metal = mix(ink,steel,.81 if u<0 else .27)
             c = mix(metal,base,.55)
-            if abs(u)<.18:
+            if slender:
+                c = mix(metal,base,.26)
+                if abs(x) <= 1:
+                    c = (39,35,45)
+            elif abs(u)<.18:
                 c = mix(ink,(169,29,40),.46 if style in (1,3,5,7) else .12)
-            if radius-abs(x)<=2:
+            if radius-abs(x)<=(1 if slender else 2):
                 c = steel if x<0 else mix(steel,ink,.5)
             streak = abs(t-.27-.065*u-.076*(index%5))
             shine = max(0,1-streak/.19)*.34+max(0,1-streak/.016)*.19
@@ -98,6 +112,12 @@ def sword(bank, index):
     # Hand-set guard profiles, inset details and thin broken reflections.
     for sign in (-1,1):
         reach = span*sign
+        if slender:
+            h = (index%3-1)*span*.145
+            line([(0,0),(reach*.72,h),(reach,h-2)],ink,6)
+            line([(0,-1),(reach*.72,h-1),(reach,h-3)],brass,3)
+            line([(0,-2),(reach*.72,h-2)],ivory)
+            continue
         h = (-.15,.30,-.45,.08,-.30,.48,-.18,.25)[style]*span
         hook = h + (1 if style%2 else -1)*span*.17
         arm = [(0,-r*2),(reach*.53,h*.58-r),(reach*.88,h-r),
@@ -121,6 +141,10 @@ def sword(bank, index):
             line([(-sz,y),(sz,y)],ink,2*r+1)
             line([(-sz,y-r),(sz,y-r)],brass,2)
             line([(-sz,y),(0,y)],ivory)
+            continue
+        if slender:
+            poly([(-r,-5),(r,-5),(r+2,2),(0,11),(-r-2,2)],brass)
+            line([(-r,-5),(-r,2),(0,11)],ivory)
             continue
         if style in (0,2,4,6):
             # Engraved wheel and recessed boss.

@@ -207,6 +207,83 @@ def ground(group, frame, count):
     return canvas.render(1-.95*t,.07)
 
 
+def spiral(frame):
+    """A tapered double helix. Depth-sort the flutes as the sprite turns."""
+    c = Canvas(392,144,(224,72))
+    for sign in (-1,1):
+        c.poly([(-197,sign*13),(-32,sign*3),(70,0),(-54,sign*10)],(*RED,127))
+        for i in range(5):
+            x = -76-(i*17+frame*6)%91
+            c.line([(x,sign*(6+i*3)),(x+32,sign*(4+i*2))],(*STEEL,135),1)
+    c.line([(-57,0),(-8,0)],DARK,9)
+    for x in range(-55,-10,5):
+        c.line([(x,-3),(x+3,3)],COPPER,2)
+    for side in (-1,1):
+        c.poly([(-18,0),(-24,side*21),(-6,side*11),(5,0)],BLOOD)
+        c.line([(-24,side*21),(-6,side*11),(5,0)],STEEL,2)
+    c.poly([(-12,-14),(60,-10),(135,0),(60,10),(-12,14)],DARK)
+    c.line([(-10,0),(134,0)],RED,5)
+
+    def section(u):
+        a = (u+10)*TAU/55 + frame*TAU/3
+        taper = ((135-u)/145)**.68
+        return math.sin(a)*10*taper, 9*taper, math.cos(a)
+
+    # A broad turning plane over a dark, solid core with one hot cutting edge.
+    for x in range(-10,135):
+        y,r,z = section(x)
+        yy,rr,_ = section(x+1)
+        k = (z+1)*.5
+        color = (round(53+129*k),round(55+131*k),round(78+132*k))
+        c.poly([(x,y-r),(x+1,yy-rr),(x+1,yy+rr),(x,y+r)],color)
+        c.line([(x,y-r),(x+1,yy-rr)],LIGHT if z>0 else STEEL,2)
+        c.line([(x,y+r),(x+1,yy+rr)],BLOOD,2)
+        c.line([(x,y+r*.53),(x+1,yy+rr*.53)],DARK,1)
+        if z<0:
+            c.line([(x,-y),(x+1,-yy)],(252,67,41),2)
+    c.line([(113,-3),(135,0),(113,3)],LIGHT,1.6)
+    return c.render(glow=.27)
+
+
+def detonation(frame):
+    """Two successive pressure fronts followed by cooling shards."""
+    c = Canvas()
+    rng = Random(3006)
+    for start in (0,4):
+        if frame < start:
+            continue
+        age = frame-start
+        radius = (42,96,144,163,173,181,188,193,196,197,198,199)[age]
+        strength = max(0,1-age/7)
+        if not strength:
+            continue
+        for i in range(26):
+            a = i*TAU/26 + start*.44 + rng.uniform(-.09,.09)
+            outer = radius*rng.uniform(.66,1.24)
+            inner = radius*(.03+.095*age)
+            c.poly([polar(a-.23,inner),polar(a-.08,outer*.73),
+                    polar(a,outer),polar(a+.12,outer*.68),polar(a+.29,inner)],
+                   (*rng.choice([BLOOD,RED,(228,62,29)]),round(204*strength)))
+            c.line([polar(a-.1,outer*.58),polar(a,outer*.88)],
+                   (255,155,84,round(222*strength)),rng.uniform(1,5))
+            if i%3:
+                c.ring(radius,(*LIGHT,round(210*strength)),max(1,6-age),1,a,.22)
+            if age<4:
+                c.poly([polar(a-.23,inner),polar(a-.13,outer*.57),
+                        polar(a,outer*.75),polar(a+.16,inner)],(246,108,40,210))
+        if age<4:
+            for size,color in [(1,(255,191,80)),(.71,LIGHT)]:
+                c.poly([polar(j*TAU/33, size*rng.uniform(27,94)*(1-age*.17))
+                        for j in range(33)],color)
+    rng = Random(3005)
+    for i in range(39):
+        a = rng.random()*TAU
+        distance = (1-.78**(frame+1))*rng.uniform(100,211)
+        c.line([polar(a,distance-16),polar(a+.014,distance)],
+               rng.choice([COPPER,RED,LIGHT]),rng.uniform(1,3))
+    return c.render(min(1,(12-frame)/5),.75,(254,59,14))
+
+
 def projectile(group, number):
     """Local +X follows travel. The opaque body stays inside the old hit range."""
     phase = number
@@ -256,11 +333,10 @@ def projectile(group, number):
         canvas.line([point(guard-3,-3),point(guard+8,0),point(guard-3,3)],COPPER,2)
         canvas.flare(*point(tip-32-phase*9,-w*.8),5,LIGHT)
     else:
-        heavy = group == 3005
         for width,color in [(11,DARK),(6,BLOOD),(2,STEEL)]:
             canvas.line([point(tail,0),point(tip-15,0)], color,width)
         for side in (-1,1):
-            h = side*(17 if heavy else 12)
+            h = side*12
             shape([(tail-4,h),(tail+16,h*.7),(tail+37,0),(tail+11,0)],RED)
             canvas.line([point(tail-4,h),point(tail+16,h*.7),point(tail+37,0)],STEEL,1.5)
             shape([(tip-40,h),(tip,0),(tip-27,0)],(78,82,96) if side==1 else STEEL)
@@ -269,8 +345,6 @@ def projectile(group, number):
             for i in range(3):
                 x = tail+6+i*7
                 canvas.line([point(x,h*.69),point(x+6,0)],DARK,2)
-            if heavy:
-                canvas.line([point(tip-69,h),point(tip-50,h*.35)],COPPER,3)
         for x in (tail+32,tip-44,tip-50):
             canvas.line([point(x,-5),point(x,5)],COPPER,2)
         canvas.flare(*point(tip-35,0),[4,7,5][phase],LIGHT)
@@ -288,7 +362,11 @@ def sprites():
     bank = sff.Sff.load(str(SFF))
     for i in range(len(MODELS)):
         yield 3120,i,sword(bank,i)
-    for group in (1005,1205,2700,3005):
+    for i in range(3):
+        yield 3005,i,spiral(i)
+    for i in range(12):
+        yield 3006,i,detonation(i)
+    for group in (1005,1205,2700):
         for i in range(3):
             yield group,i,projectile(group,i)
 

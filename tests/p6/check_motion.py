@@ -19,6 +19,8 @@ STATES = dict(zip(map(int, PARTS[1::2]), PARTS[2::2]))
 class MotionTests(unittest.TestCase):
     def test_projectile_animation_keeps_collision(self):
         projectiles = {int(n) for n in re.findall(r"\bprojanim:\s*(\d+)", ZSS)}
+        self.assertIn(3006, projectiles)
+        projectiles.remove(3006)  # Impact phase tested separately below.
         self.assertEqual(projectiles, {1005, 1155, 1205, 2700, 3005, *range(3105, 3115)})
         for action in projectiles:
             with self.subTest(action=action):
@@ -35,6 +37,23 @@ class MotionTests(unittest.TestCase):
                                           for rects in boxes}), 1)
                 for f in frames:
                     self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+
+    def test_spiral_release_and_blast(self):
+        state = STATES[3000]
+        self.assertEqual(state.count("projectile{"), 1)
+        self.assertIn("projhits: 3;", state)
+        self.assertIn("if animElem = 13 && var(10) = 0", state)
+        frames = ACTIONS.action(3000).elements
+        self.assertEqual(sum(f.time for f in frames[:12]), 16)
+        self.assertEqual(frames[12].image, 12)
+        self.assertEqual(sum(f.time for f in frames), 40)
+        blast = ACTIONS.action(3006).elements
+        self.assertEqual([(f.image,f.time) for f in blast if f.clsn1], [(2,1),(6,1)])
+        self.assertFalse(any(f.clsn1 for f in ACTIONS.action(3007).elements))
+        for f in blast:
+            self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+            for rect in f.clsn1:
+                self.assertEqual(rect.left+rect.right, 2*f.x)
 
     def test_ubw_layers(self):
         self.assertEqual(STATES[3100].count("projectile{"), 10)
