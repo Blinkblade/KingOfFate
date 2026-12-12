@@ -25,7 +25,7 @@ class MotionTests(unittest.TestCase):
                 frames = ACTIONS.action(action).elements
                 if action >= 3105:
                     self.assertEqual([(f.group, f.image, f.time) for f in frames],
-                                     [(3105, action - 3105, 4)])
+                                     [(3120, action - 3105, 4)])
                 else:
                     self.assertEqual(len({(f.group, f.image) for f in frames}), 3)
                 for name in ("clsn1", "clsn2"):
@@ -34,8 +34,23 @@ class MotionTests(unittest.TestCase):
                     self.assertEqual(len({tuple(tuple(b.to_list()) for b in rects)
                                           for rects in boxes}), 1)
                 for f in frames:
-                    self.assertEqual(SPRITES.sprite(f.group, f.image).format,
-                                     0 if action >= 3105 else 12)
+                    self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+
+    def test_ubw_layers(self):
+        self.assertEqual(STATES[3100].count("projectile{"), 10)
+        for i in range(10):
+            self.assertEqual(SPRITES.sprite(3105, i).format, 0)
+            sprite = SPRITES.sprite(3120, i)
+            self.assertGreaterEqual(sprite.height, 160)
+            self.assertLessEqual(abs(sprite.height - sprite.axis_y -
+                                     ACTIONS.action(3105+i).elements[0].clsn1[0].bottom), 3)
+        for i in range(8):
+            frames = ACTIONS.action(7320+i).elements
+            self.assertEqual({(f.group, f.image) for f in frames}, {(3120, 10+i)})
+            self.assertFalse(any(f.clsn1 or f.clsn2 for f in frames))
+            self.assertEqual(sum(f.time for f in frames), 33)
+            self.assertEqual([f.y for f in frames[:19]], list(range(-648, 1, 36)))
+            self.assertTrue(all(f.y == 0 for f in frames[18:]))
 
     def test_light_follow_through(self):
         # Preserve startup, active ticks and total length while holding the

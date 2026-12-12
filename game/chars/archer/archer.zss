@@ -2275,6 +2275,18 @@ if animElem = 16 {
     }
 }
 
+# Distant blades, behind both fighters. The tip settles just above the floor.
+# Six widely spaced drops, then 22 at three-tick intervals through the finale.
+if (time = [27,80] && time % 9 = 0) || (time = [81,144] && time % 3 = 0) {
+    explod{
+        anim: 7320 + time % 8; ID: 7320;
+        postype: p1; pos: p2dist x + (time * 33) % 257 - 128, -6 - time % 11;
+        scale: 0.36, 0.36;
+        bindtime: 0; removetime: -2; removeongethit: 1;
+        ownpal: 1; sprpriority: -2;
+    }
+}
+
 # 剑 1（animElem 4；var(10) 闩锁，避免 animElem 全程为真重复发射）
 if animElem = 4 && var(10) = 0 {
     var(10) := 1;

@@ -9,9 +9,11 @@ from random import Random
 import subprocess
 import sys
 import tempfile
+import time
 
 from PIL import Image, ImageDraw, ImageFilter
 from kofassets import sff
+from archer_ubw import MODELS, sword
 
 ROOT = Path(__file__).resolve().parents[1]
 SFF = ROOT / "game/chars/archer/archer.sff"
@@ -242,7 +244,10 @@ def sprites():
         draw = ground if group >= 7270 else pulse if group in (7190,7191,7240,7250) else slash
         for i in range(count):
             yield group,i,draw(group,i,count)
-    # Leave the ten mapped UBW sprites (source 4225 -> 3105) untouched.
+    # Keep the indexed originals intact and sample their texture on every build.
+    bank = sff.Sff.load(str(SFF))
+    for i in range(len(MODELS)):
+        yield 3120,i,sword(bank,i)
     for group in (1005,1205,2700,3005):
         for i in range(3):
             yield group,i,projectile(group,i)
@@ -266,7 +271,15 @@ def main():
             sp = check.sprite(*key)
             if (check.rgba(sp)[0],sp.axis_x,sp.axis_y) != original:
                 raise ValueError(f"Effect pixel or axis mismatch: {key}")
-        output.replace(SFF)
+        # Windows scanners can briefly deny renames of the newly written SFF.
+        for attempt in range(41):
+            try:
+                output.replace(SFF)
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) != 32 or attempt == 40:
+                    raise
+                time.sleep(.25)
         print(f"Verified {len(expected)} effects and projectile frames")
 
 

@@ -1,5 +1,7 @@
 # KingOfFate — 当前进展总览
 
+> [无限剑制精修与分层剑雨预览](iterations/20261212-archer-ubw.md)
+
 > [恢复原版剑雨、轻攻击挥空对照与实测](iterations/20261212-archer-whiff.md)
 
 > [Archer 特效修订与动态预览](iterations/20261212-archer-effects.md) · 重建使用 Pillow ≥ 9.1 和 `scripts/build_archer_art.ps1`。

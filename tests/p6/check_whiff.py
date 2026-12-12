@@ -31,8 +31,8 @@ if roundState = 2 && playerNo = 1 {
 """
 
 
-def run():
-    LOG.parent.mkdir(exist_ok=True, parents=True)
+def run(probe=PROBE, log=LOG):
+    log.parent.mkdir(exist_ok=True, parents=True)
     env = os.environ.copy()
     dll = Path("D:/msys64/mingw64/bin")
     if dll.is_dir():
@@ -45,21 +45,21 @@ def run():
         definition = BASE.with_suffix(".def").read_text("utf8")
         (folder/(folder.name+".def")).write_text(
             definition.replace("\nstcommon =", "\nst5 = whiff.zss\nstcommon ="), "utf8")
-        (folder/"whiff.zss").write_text(PROBE, "utf8")
+        (folder/"whiff.zss").write_text(probe, "utf8")
         cmd = [str(ENGINE/"Ikemen_GO.exe"), "-p1", folder.name, "-p2", folder.name,
                "-s", "stage0", "-rounds", "1", "-time", "-1", "-windowed",
                "-p1.ai", "0", "-p2.ai", "0"]
-        with LOG.open("wb") as out:
+        with log.open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=ENGINE, env=env, stdout=out, stderr=subprocess.STDOUT)
             try:
                 for _ in range(300):
                     time.sleep(.1)
-                    if b"WHIFF,490," in LOG.read_bytes():
+                    if b"WHIFF,490," in log.read_bytes():
                         break
                     if proc.poll() is not None:
-                        raise RuntimeError(f"Engine exited early, see {LOG}")
+                        raise RuntimeError(f"Engine exited early, see {log}")
                 else:
-                    raise TimeoutError(f"No complete trace, see {LOG}")
+                    raise TimeoutError(f"No complete trace, see {log}")
             finally:
                 if proc.poll() is None:
                     proc.terminate()
