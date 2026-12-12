@@ -139,7 +139,7 @@ call EndState(0);
 # ============================================================================
 # 站立轻拳 A（Stand Light Punch）—— lv1
 #
-# Zoner 被贴住时的唯一应急手段：起手 3 tick（全套最快），判定只到 x=58。
+# Zoner 被贴住时的唯一应急手段：起手 4 tick，攻击框到 x=79.2。
 # 本角色不靠它打输出，靠它把对手推开、给自己争取发弹的距离。
 # ============================================================================
 [StateDef 200;
@@ -150,11 +150,11 @@ poweradd: 20;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 5 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 7200;
-        postype: p1; pos: 0, 0;
-        scale: 0.48, 0.48;
+        anim: 7230; ID: 8200;
+        postype: p1; pos: 9, 12;
+        scale: 0.37, 0.37;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -165,7 +165,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 6 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 6 帧（原写 3）
+if animElem = 5 {
     var(4) := 1;                  # 判定帧开始 → 打开取消窗口
     hitDef{
         attr: S, NA;
@@ -224,10 +224,10 @@ poweradd: 28;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 12 {
+if animElem = 6 {
     explod{
-        anim: 7220; ID: 7210;
-        postype: p1; pos: 0, 0;
+        anim: 7220; ID: 8210;
+        postype: p1; pos: 8, -15;
         scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -239,7 +239,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 7 帧（原写 5）
+if animElem = 6 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -288,11 +288,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 8130;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7210; ID: 8230;
+        postype: p1; pos: 18, -15;
+        scale: 0.37, 0.37;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -301,7 +301,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 5 帧（原写 3）
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -351,11 +351,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 5 {
     explod{
-        anim: 7220; ID: 8140;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7260; ID: 8240;
+        postype: p1; pos: 0, 5;
+        scale: 0.44, 0.44;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -364,7 +364,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 5 帧（原写 3）
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -416,23 +416,22 @@ call EndState(0);
 #   允许从必杀技（lv3）接回一个普通技会破坏等级语义（大招后接普攻），
 #   也会让"读招失败"没有代价。条件写在 command.zss 的 CanTap() 里。
 #
-# ★ 复用动画、不新增美术：二段与一段共用同一段动作，判定落在同一个
-#   animElem 上；变的只有伤害、硬直与"能不能再取消"。
+# P6.5 二段各用独立 AIR 250–253，保留首轮设计的总时长与取消规则。
 # ============================================================================
 
 # --- T1 二段：轻斩 ---
 [StateDef 250;
 type: S; movetype: A; physics: S;
 juggle: 0; velset: 0, 0; ctrl: 0;
-anim: 200;
+anim: 250;
 poweradd: 10;
 sprpriority: 2;]
 
-if time = 5 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 7200;
-        postype: p1; pos: 0, 0;
-        scale: 0.48, 0.48;
+        anim: 7210; ID: 8250;
+        postype: p1; pos: 10, -8;
+        scale: 0.41, 0.41;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -442,7 +441,7 @@ if time = 0 {
     call AtkInit(4);          # lv4 = 连段收尾，不可再取消
 }
 
-if animElem = 6 {
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -479,15 +478,15 @@ call EndState(0);
 [StateDef 251;
 type: S; movetype: A; physics: S;
 juggle: 0; velset: 0, 0; ctrl: 0;
-anim: 210;
+anim: 251;
 poweradd: 14;
 sprpriority: 2;]
 
-if time = 12 {
+if animElem = 6 {
     explod{
-        anim: 7220; ID: 7210;
-        postype: p1; pos: 0, 0;
-        scale: 0.48, 0.48;
+        anim: 7200; ID: 8251;
+        postype: p1; pos: 4, 36;
+        scale: 0.41, 0.41;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -497,7 +496,7 @@ if time = 0 {
     call AtkInit(4);
 }
 
-if animElem = 7 {
+if animElem = 6 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -537,17 +536,17 @@ call EndState(0);
 [StateDef 252;
 type: S; movetype: A; physics: S;
 juggle: 0; velset: 0, 0; ctrl: 0;
-anim: 230;
+anim: 252;
 poweradd: 10;
 sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 8152;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7230; ID: 8252;
+        postype: p1; pos: 8, 14;
+        scale: 0.37, 0.37;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -593,17 +592,17 @@ call EndState(0);
 [StateDef 253;
 type: S; movetype: A; physics: S;
 juggle: 0; velset: 0, 0; ctrl: 0;
-anim: 240;
+anim: 253;
 poweradd: 18;
 sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 4 {
     explod{
-        anim: 7220; ID: 8153;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7220; ID: 8253;
+        postype: p1; pos: 8, -13;
+        scale: 0.5, 0.5;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -612,7 +611,7 @@ if time = 0 {
     call AtkInit(4);
 }
 
-if animElem = 5 {
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -674,11 +673,11 @@ if time >= 5 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 5 {
+if animElem = 3 {
     explod{
-        anim: 7200; ID: 8100;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7200; ID: 8260;
+        postype: p1; pos: 6, 46;
+        scale: 0.41, 0.41;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -740,11 +739,11 @@ if time >= 4 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 8 {
+if animElem = 5 {
     explod{
-        anim: 7260; ID: 8101;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7260; ID: 8261;
+        postype: p1; pos: 0, -15;
+        scale: 0.44, 0.44;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -806,11 +805,11 @@ if time >= 5 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 12 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 8102;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7260; ID: 8262;
+        postype: p1; pos: 0, 12;
+        scale: 0.39, 0.39;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -819,7 +818,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 7 {
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -872,11 +871,11 @@ if time >= 6 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 14 {
+if animElem = 8 {
     explod{
-        anim: 7220; ID: 8103;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7220; ID: 8263;
+        postype: p1; pos: 10, 0;
+        scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -938,11 +937,11 @@ if time >= 3 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 10 {
+if animElem = 6 {
     explod{
-        anim: 7210; ID: 8104;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7210; ID: 8264;
+        postype: p1; pos: 5, -8;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -983,17 +982,7 @@ if animElem = 6 {
 call EndState(0);
 
 # ============================================================================
-# ★ 2026-11-08 方向变体：← 退重斩 —— StateDef 265
-#   后撤 · 重斩 / 不耗气 / lv2（可接在普通技之后，也可继续接气键技能）
-#   ★ 2026-11-09 换成全新动作：SFF 组 2650（源包 action 3050 持大刀挥斩）
-#   位移只在起手前 3 tick（约 6 px），判定帧时已停住
-# ============================================================================
-# ★ 2026-11-11 重做：←+S 空中斜下射箭 —— StateDef 265
-#   跳起到半空 → 拉弓 → 向自己的斜下方射出一支**真箭**（projectile）。
-#   ★ 负责人反馈：这招原本是近战大刀挥斩，与「跳起拉弓射箭」的预期不符。
-#   现在本体没有 hitDef / Clsn1，伤害全部在箭上。
-#   动画：SFF 组 2650（源包 action 1000 拉弓 14 帧，含放箭与收招）。
-#   不耗气 / lv2 / 31 tick；箭可被走位或跳跃躲开，不是必中。
+# ←+S 后跳射箭。地面蓄势 6 tick，离弦在元素 11（t=22），由空中物理接管落地。
 [StateDef 265;
 type: S; movetype: A; physics: N;
 juggle: 2; velset: 0, 0; ctrl: 0;
@@ -1001,32 +990,19 @@ anim: 265;
 poweradd: 15;
 sprpriority: 2;]
 
-# ★ 2026-12-10 再改（负责人反馈）：之前「只是普通 C 的拉弓动作 + 向上平移后退」，
-#   不是后跳。原因是 ① 下蹲帧映射错了（拿的是上升帧 40,2-4），
-#   ② 空中播的是站姿拉弓，脚踩在地上。
-#   现在：① 起跳帧改用源包 action 40（40,0-1 下蹲）+ action 41（40,2-3 上升）；
-#         ② 空中用 angleSet 让身体**后仰**，站姿拉弓读起来就是「空中后仰拉弓」。
-#   角度分段写（状态级 angleSet 每 tick 会写回，不能只写一次）。
+# AngleDraw 同时设置角度和绘制标志。起跳后仰，在离弦前回正使弓手贴近箭尾。
 if time < 6 {
     velSet{x: 0; y: 0}
-    angleSet{value: 0}
 }
 if time = 6 {
     statetypeSet{statetype: A; physics: A}
     velSet{x: -2.2; y: -7}
 }
-if time >= 7 && time < 22 {
-    velSet{x: -2.2}
-    angleSet{value: -22}
-}
-if time >= 22 && time < 30 {
-    velSet{x: -2.2}
-    angleSet{value: -12}
-}
-if time >= 30 {
-    velSet{x: -2.2}
-    angleSet{value: 0}
-}
+if time >= 7 { velSet{x: -2.2} }
+if time >= 6 && time < 12 { angleDraw{value: (time - 6) * 4} }
+if time >= 12 && time < 18 { angleDraw{value: 22 - (time - 12) * 2} }
+if time >= 18 && time < 22 { angleDraw{value: (22 - time) * 3} }
+if time >= 22 && time < 27 { angleDraw{value: (27 - time) * 1.5} }
 
 if time = 0 {
     call AtkInit(2);
@@ -1037,15 +1013,15 @@ if time = 0 {
 if time = 22 {
     explod{
         anim: 7250; ID: 8105;
-        postype: p1; pos: 55, -75;
+        postype: p1; pos: 55, -80;
         scale: 0.22, 0.22;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
 
-# ★ 第 10 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
-if animElem = 8 && var(10) = 0 {
+# ★ 第 11 个动画元素（弓弦释放）放箭。var(10) 闩锁必需，否则会连发多支。
+if animElem = 11 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 2700;      # 斜向箭（引擎不支持 projangle，箭身按飞行方向绘制）
@@ -1121,10 +1097,10 @@ if time >= 3 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 5 {
+if animElem = 2 {
     explod{
-        anim: 7270; ID: 8106;
-        postype: p1; pos: 12, -70;
+        anim: 7210; ID: 8266;
+        postype: p1; pos: 4, 3;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -1187,11 +1163,11 @@ if time >= 3 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if time = 6 {
+if animElem = 4 {
     explod{
-        anim: 7240; ID: 8107;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7200; ID: 8267;
+        postype: p1; pos: 0, 53;
+        scale: 0.46, 0.46;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1239,11 +1215,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 6 {
+if animElem = 3 {
     explod{
-        anim: 7230; ID: 8300;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7210; ID: 8400;
+        postype: p1; pos: 10, 0;
+        scale: 0.33, 0.33;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1252,7 +1228,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 3 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 3 帧（原写 2）
+if animElem = 3 {
     var(4) := 1;
     hitDef{
         attr: C, NA;              # C = 蹲姿（下段攻击）
@@ -1306,11 +1282,11 @@ poweradd: 25;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 9 {
+if animElem = 4 {
     explod{
-        anim: 7220; ID: 7220;
-        postype: p1; pos: 0, 0;
-        scale: 0.42, 0.42;
+        anim: 7220; ID: 8410;
+        postype: p1; pos: 7, 0;
+        scale: 0.44, 0.44;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1321,7 +1297,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 4 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 4 帧（原写 3）
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: C, NA;
@@ -1370,11 +1346,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 8330;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7210; ID: 8430;
+        postype: p1; pos: 15, 30;
+        scale: 0.32, 0.32;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1383,7 +1359,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 5 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 5 帧（原写 3）
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: C, NA;
@@ -1431,11 +1407,11 @@ poweradd: 35;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 5 {
+if animElem = 4 {
     explod{
-        anim: 7220; ID: 7220;
-        postype: p1; pos: 0, 0;
-        scale: 0.42, 0.42;
+        anim: 7200; ID: 8440;
+        postype: p1; pos: 2, 85;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1446,7 +1422,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 2 帧（原写 4）
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: C, NA;
@@ -1457,7 +1433,7 @@ if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         priority: 4, Hit;
         pausetime: 12, 12;
         envshake.time: 6;
-        envshake.ampl: 2;
+        envshake.ampl: 3;
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
@@ -1495,11 +1471,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
+if animElem = 3 {
     explod{
-        anim: 7230; ID: 8500;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7210; ID: 8600;
+        postype: p1; pos: 5, 5;
+        scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1508,7 +1484,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 3 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 3 帧（原写 2）
+if animElem = 3 {
     var(4) := 1;
     hitDef{
         attr: A, NA;
@@ -1550,11 +1526,11 @@ poweradd: 25;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 9 {
+if animElem = 4 {
     explod{
-        anim: 7220; ID: 7230;
-        postype: p1; pos: 0, 0;
-        scale: 0.42, 0.42;
+        anim: 7220; ID: 8610;
+        postype: p1; pos: 5, 12;
+        scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1565,7 +1541,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 4 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 4 帧（原写 3）
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: A, NA;
@@ -1611,11 +1587,11 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 6 {
+if animElem = 5 {
     explod{
-        anim: 7230; ID: 8530;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
+        anim: 7260; ID: 8630;
+        postype: p1; pos: 3, 20;
+        scale: 0.33, 0.33;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1624,7 +1600,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 4 帧（原写 2）   # [对齐] 判定帧
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: A, NA;
@@ -1669,11 +1645,11 @@ poweradd: 30;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 5 {
+if animElem = 7 {
     explod{
-        anim: 7220; ID: 7230;
-        postype: p1; pos: 0, 0;
-        scale: 0.42, 0.42;
+        anim: 7220; ID: 8640;
+        postype: p1; pos: 7, 4;
+        scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1684,7 +1660,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 3 帧（原写 2）   # [对齐] 判定帧
+if animElem = 7 {
     var(4) := 1;
     hitDef{
         attr: A, NA;
@@ -1695,7 +1671,7 @@ if animElem = 2 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         priority: 4, Hit;
         pausetime: 12, 12;
         envshake.time: 6;
-        envshake.ampl: 2;
+        envshake.ampl: 4;
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
@@ -1735,23 +1711,14 @@ sprpriority: 2;]
 #   HF_MNS，char.go 的判定是 `HF_MNS != 0 && hittmp > 0 → 打不中`，等于
 #   「只抓从没被打过的目标」。投技要抓的就是站着的人，改为 `M`（= H|L）。
 
-# ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if time = 8 {
-    explod{
-        anim: 7270; ID: 8700;
-        postype: p1; pos: 12, -70;
-        scale: 0.42, 0.42;
-        bindtime: -1; removetime: -2;
-        ownpal: 1; sprpriority: 3; removeongethit: 1;
-    }
-}
 if time = 0 {
     hitDef{
         attr: S, NT;            # Standing, Normal Throw
         hitflag: M;
         damage: 60, 6;          # ★ 投技原本**没有伤害行** → 造成 0 伤害（被 git checkout 回退过一次）
         priority: 1, Miss;
-        sparkno: -1;
+        sparkno: S7190;
+        sparkxy: -8, -70;
         p1sprpriority: 1;
         p1facing: 1;
         p2facing: 1;
@@ -1782,7 +1749,7 @@ if time = 0 {
     var(2) := command = "holdfwd";
 }
 
-if animElemTime(1) < 0 {
+if animElemTime(2) < 0 {
     targetBind{pos: 28, 0}
 }
 if animElemTime(2) >= 0 && animElemTime(5) < 0 {
@@ -1803,6 +1770,12 @@ if var(2) && animElem = 6 {
 
 if animElem = 7 {
     targetBind{pos: -30, -50}
+    explod{
+        anim: 7250; ID: 9810; postype: p1; pos: -30, -75;
+        scale: 0.19, 0.19; bindtime: 0; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+    envShake{time: 8; ampl: 3; freq: 150}
     targetLifeAdd{value: -90}
     targetState{value: 821}
 }
@@ -1861,7 +1834,7 @@ if time = 0 {
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 6 {
+if animElem = 4 {
     explod{
         anim: 7250; ID: 7250;
         postype: p1; pos: 84, -85;
@@ -1966,7 +1939,7 @@ sprpriority: 2;]
 # Art pass: non-interactive visual accents.
 if time = 9 {
     explod{
-        anim: 7220; ID: 7260;
+        anim: 7260; ID: 7260;
         postype: p1; pos: 0, 0;
         scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
@@ -2058,16 +2031,33 @@ if time = 0 {
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 9 {
+if animElem = 4 {
     explod{
-        anim: 7250; ID: 7250;
-        postype: p1; pos: 84, -85;
-        scale: 0.25, 0.25;
-        bindtime: -1; removetime: -2;
+        anim: 7250; ID: 9300;
+        postype: p1; pos: 84, -95;
+        scale: 0.15, 0.15;
+        bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-
+if animElem = 7 {
+    explod{
+        anim: 7250; ID: 9301;
+        postype: p1; pos: 84, -85;
+        scale: 0.2, 0.2;
+        bindtime: 0; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
+if animElem = 9 {
+    explod{
+        anim: 7250; ID: 9302;
+        postype: p1; pos: 84, -75;
+        scale: 0.26, 0.26;
+        bindtime: 0; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
 
 if time = 0 {
     powerAdd{value: -800}         # ★ 气耗 800（出招表 / movelist.dat 都写 800）
@@ -2100,6 +2090,7 @@ if animElem = 4 && var(10) = 0 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 14, 14;
+        envshake.time: 5; envshake.ampl: 2; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, 0;
@@ -2138,6 +2129,7 @@ if animElem = 7 && var(10) = 1 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 14, 14;
+        envshake.time: 6; envshake.ampl: 2; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, 0;
@@ -2176,6 +2168,7 @@ if animElem = 9 && var(10) = 2 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 14, 14;
+        envshake.time: 10; envshake.ampl: 4; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: -10, 0;
@@ -2250,7 +2243,7 @@ if time = 0 {
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 18 {
+if animElem = 4 {
     explod{
         anim: 7240; ID: 7240;
         postype: p1; pos: 0, -70;
@@ -2276,6 +2269,16 @@ if time = 0 {
     call ProjInit();
 }
 
+if animElem = 16 {
+    explod{
+        anim: 7240; ID: 9310;
+        postype: p1; pos: 25, -80;
+        scale: 0.55, 0.55;
+        bindtime: 0; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
+
 # 剑 1（animElem 4；var(10) 闩锁，避免 animElem 全程为真重复发射）
 if animElem = 4 && var(10) = 0 {
     var(10) := 1;
@@ -2299,6 +2302,7 @@ if animElem = 4 && var(10) = 0 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2337,6 +2341,7 @@ if animElem = 6 && var(10) = 1 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2375,6 +2380,7 @@ if animElem = 8 && var(10) = 2 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2413,6 +2419,7 @@ if animElem = 10 && var(10) = 3 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2451,6 +2458,7 @@ if animElem = 11 && var(10) = 4 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2489,6 +2497,7 @@ if animElem = 12 && var(10) = 5 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2527,6 +2536,7 @@ if animElem = 13 && var(10) = 6 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2565,6 +2575,7 @@ if animElem = 14 && var(10) = 7 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 6; envshake.ampl: 2; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2603,6 +2614,7 @@ if animElem = 15 && var(10) = 8 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 7; envshake.ampl: 3; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2641,6 +2653,7 @@ if animElem = 16 && var(10) = 9 {
         hitflag: MAF;
         priority: 6, Hit;
         pausetime: 10, 10;
+        envshake.time: 12; envshake.ampl: 5; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
         sparkxy: 0, -60;
@@ -2685,10 +2698,10 @@ if time = 0 {
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 10 {
+if animElem = 6 {
     explod{
         anim: 7250; ID: 7250;
-        postype: p1; pos: 62, -62;
+        postype: p1; pos: 84, -95;
         scale: 0.18, 0.18;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -2705,7 +2718,7 @@ if time = 0 {
 if animElem = 6 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 6 帧（原写 4）
     var(10) := 1;
     projectile{
-        projanim: 1005;
+        projanim: 1155;
         projid: 1150;
         postype: p1;
         offset: 84, -95;
@@ -2772,8 +2785,8 @@ if time = 0 {
 }
 if time = 12 {
     explod{
-        anim: 7240; ID: 7240;
-        postype: p1; pos: 40, -75;
+        anim: 7250; ID: 7250;
+        postype: p1; pos: 40, -90;
         scale: 0.21, 0.21;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -2873,8 +2886,8 @@ if time = 0 {
 }
 if time = 12 {
     explod{
-        anim: 7260; ID: 7260;
-        postype: p1; pos: 0, 0;
+        anim: 7200; ID: 7260;
+        postype: p1; pos: 0, 45;
         scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -2948,9 +2961,18 @@ poweradd: 0;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 12 {
+if animElem = 7 {
     explod{
-        anim: 7230; ID: 7230;
+        anim: 7270; ID: 9400;
+        postype: p1; pos: 45, 0;
+        scale: 0.34, 0.34;
+        bindtime: 0; removetime: -2;
+        ownpal: 1; sprpriority: 3; removeongethit: 1;
+    }
+}
+if animElem = 7 {
+    explod{
+        anim: 7220; ID: 7220;
         postype: p1; pos: 0, 0;
         scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
@@ -3007,7 +3029,7 @@ call EndState(0);
 # ★ 新增「闪身」：前冲闪 —— StateDef 110
 #   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 # ============================================================================
 # ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
@@ -3055,7 +3077,7 @@ call EndState(0);
 # ★ 新增「闪身」：前冲闪 —— StateDef 110
 #   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 # ============================================================================
 # ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
@@ -3103,7 +3125,7 @@ call EndState(0);
 # ★ 新增「闪身」：前冲闪 —— StateDef 110
 #   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 # ============================================================================
 # ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
@@ -3151,7 +3173,7 @@ call EndState(0);
 # ★ 新增「闪身」：前冲闪 —— StateDef 110
 #   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 [StateDef 110;
 type: S; physics: S;
@@ -3165,7 +3187,7 @@ if time = 0 {
         anim: 7270; ID: 7270;
         postype: p1; pos: -15, 0;
         scale: 0.4, 0.4;
-        bindtime: 0; removetime: -2;
+        bindtime: 0; removetime: 12;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
@@ -3188,6 +3210,14 @@ if time = 0 {
     call CSnd(9000, 3, 1);
 }
 
+# Foot plant marks the end of invulnerability.
+if time = 12 {
+    explod{
+        anim: 7270; ID: 9110; postype: p1; pos: 6, 0;
+        scale: 0.24, 0.24; bindtime: 0; removetime: 8;
+        ownpal: 1; sprpriority: -1; removeongethit: 1;
+    }
+}
 if time = 19 {
     changeState{value: 0; ctrl: 1}
 }
@@ -3197,7 +3227,7 @@ if time = 19 {
 # ★ 新增「闪身」：后撤闪 —— StateDef 115
 #   ← 拉开距离，同时无敌（被逼近时的脱身）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 [StateDef 115;
 type: S; physics: S;
@@ -3209,9 +3239,9 @@ sprpriority: 2;]
 if time = 0 {
     explod{
         anim: 7270; ID: 7270;
-        postype: p1; pos: 15, 0;
+        postype: p1; pos: 15, 0; facing: -1;
         scale: 0.4, 0.4;
-        bindtime: 0; removetime: -2;
+        bindtime: 0; removetime: 12;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
@@ -3230,6 +3260,14 @@ if time = 0 {
     call CSnd(9000, 3, 1);
 }
 
+# Foot plant marks the end of invulnerability.
+if time = 12 {
+    explod{
+        anim: 7270; ID: 9115; postype: p1; pos: -6, 0;
+        scale: 0.27, 0.27; bindtime: 0; removetime: 8;
+        ownpal: 1; sprpriority: -1; removeongethit: 1;
+    }
+}
 if time = 19 {
     changeState{value: 0; ctrl: 1}
 }
@@ -3239,7 +3277,7 @@ if time = 19 {
 # ★ 新增「闪身」：下闪 —— StateDef 117
 #   ↓ 蹲身闪避，躲过中段攻击（被围时的近距离脱身）
 #   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 2 帧无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
+#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
 # ============================================================================
 [StateDef 117;
 type: S; physics: S;
@@ -3257,6 +3295,14 @@ if time = 12 {
     velSet{x: 0}       # 第 12 tick 停住 → 其后 8 tick 是可被惩罚的收招
 }
 
+# Foot plant marks the end of invulnerability.
+if time = 12 {
+    explod{
+        anim: 7270; ID: 9117; postype: p1; pos: 0, 0;
+        scale: 0.18, 0.18; bindtime: 0; removetime: 8;
+        ownpal: 1; sprpriority: -1; removeongethit: 1;
+    }
+}
 if time = 19 {
     changeState{value: 0; ctrl: 1}
 }
