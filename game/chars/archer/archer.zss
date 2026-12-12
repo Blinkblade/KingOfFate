@@ -3191,6 +3191,13 @@ sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
 if time = 0 {
+    # Short coat echoes during the evasive window only.
+    afterImage{
+        length: 6; time: 10; timegap: 1; framegap: 2;
+        palbright: 5, 0, 2; palcontrast: 89, 46, 55;
+        paladd: -5, -6, -6; palmul: .74, .64, .66;
+        trans: Add;
+    }
     explod{
         anim: 7270; ID: 7270;
         postype: p1; pos: -15, 0;
@@ -3245,6 +3252,13 @@ sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
 if time = 0 {
+    # Short coat echoes during the evasive window only.
+    afterImage{
+        length: 6; time: 10; timegap: 1; framegap: 2;
+        palbright: 5, 0, 2; palcontrast: 89, 46, 55;
+        paladd: -5, -6, -6; palmul: .74, .64, .66;
+        trans: Add;
+    }
     explod{
         anim: 7270; ID: 7270;
         postype: p1; pos: 15, 0; facing: -1;
@@ -3296,6 +3310,13 @@ sprpriority: 2;]
 # 下闪是原地低身，**不位移**：状态级持续把速度钉在 0，防止继承上一状态的残余速度
 velSet{x: 0}
 if time = 0 {
+    # Short coat echoes during the evasive window only.
+    afterImage{
+        length: 6; time: 10; timegap: 1; framegap: 2;
+        palbright: 5, 0, 2; palcontrast: 89, 46, 55;
+        paladd: -5, -6, -6; palmul: .74, .64, .66;
+        trans: Add;
+    }
     call CSnd(9000, 3, 1);
 }
 

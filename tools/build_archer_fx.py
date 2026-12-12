@@ -17,10 +17,12 @@ from archer_ubw import MODELS, sword
 
 ROOT = Path(__file__).resolve().parents[1]
 SFF = ROOT / "game/chars/archer/archer.sff"
-RED = (244, 36, 52)
-GOLD = (255, 174, 50)
-LIGHT = (255, 248, 211)
-DARK = (48, 13, 38)
+RED = (170, 22, 39)
+BLOOD = (93, 13, 31)
+COPPER = (178, 95, 58)
+STEEL = (151, 169, 187)
+LIGHT = (236, 231, 210)
+DARK = (24, 20, 29)
 TAU = math.tau
 
 
@@ -53,11 +55,11 @@ class Canvas:
         self.poly([(x+dx, y+dy) for dx,dy in
                    (polar(i*TAU/8, radius if i%2 == 0 else radius*.21) for i in range(8))], color)
 
-    def render(self, fade=1):
+    def render(self, fade=1, glow=.23, tint=RED):
         width, height = self.layer.size
         layer = self.layer.resize((width//2, height//2), Image.Resampling.LANCZOS)
-        halo = Image.new("RGBA", layer.size, (255, 71, 17))
-        halo.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(6)).point(lambda a: a*.78))
+        halo = Image.new("RGBA", layer.size, tint)
+        halo.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(4)).point(lambda a: a*glow))
         halo.alpha_composite(layer)
         halo.putalpha(halo.getchannel("A").point(lambda a: a*fade if a > 4 else 0))
         # Match the SFF reader's zero RGB convention for transparent pixels.
@@ -81,23 +83,28 @@ def slash(group, frame, count):
     def arc(i, scale):
         a = start+sweep*(lo+(hi-lo)*i/72)
         return cx+scale*rx*math.cos(a), cy+scale*ry*math.sin(a)
-    for scale, width, color in [(1,.34,(*RED,145)), (1,.18,RED),
-                                (1,.085,GOLD), (1,.036,LIGHT), (.81,.026,(*GOLD,188))]:
+    # Keep the outer path clean. Break only the trailing edge into brush marks.
+    rng = Random(group)
+    taper = [math.sin(math.pi*i/72) for i in range(73)]
+    rough = [rng.uniform(.6,1.28) for _ in taper]
+    for width, color in [(.28, (*BLOOD,122)), (.13, (*RED,188)),
+                         (.052, STEEL), (.019, LIGHT)]:
         if group == 7210:
             width *= 1.8
-        outer = [arc(i,scale) for i in range(73)]
-        inner = [arc(i,scale-width*math.sin(math.pi*i/72)) for i in reversed(range(73))]
+        outer = [arc(i,1) for i in range(73)]
+        inner = [arc(i,1-width*taper[i]*rough[i]) for i in range(72,-1,-1)]
         canvas.poly(outer+inner, color)
+    for _ in range(23):
+        i = rng.randrange(4,64)
+        r = rng.uniform(.68,1.04)
+        canvas.poly([arc(i,r),arc(i+4,r+.018),arc(i+rng.randrange(5,10),r+.023)],
+                    rng.choice([(*RED,170),(*STEEL,145),(*BLOOD,160)]))
     if group == 7260:
-        canvas.line([arc(i, .63) for i in range(16,72)], LIGHT, 3)
-        canvas.line([arc(i, .58) for i in range(9,62)], RED, 5)
-    rng = Random(group)
-    for _ in range(15):
-        i = rng.randrange(4,68)
-        r = rng.uniform(.65,1.08)
-        canvas.line([arc(i,r),arc(i+3,r+.03)], GOLD, rng.uniform(.6,2))
-    canvas.flare(*arc(66,1), 9, LIGHT)
-    return canvas.render(1-.74*t**3)
+        for a,b in [(7,21),(23,55),(56,70)]:
+            canvas.line([arc(i,.63) for i in range(a,b)], STEEL, 2)
+            canvas.line([arc(i,.59) for i in range(a,b-2)], RED, 4)
+    canvas.line([arc(i,1.006) for i in range(46,65)], LIGHT, 2)
+    return canvas.render(.86*(1-.74*t**3), .13)
 
 
 def pulse(group, frame, count):
@@ -105,40 +112,59 @@ def pulse(group, frame, count):
     canvas = Canvas()
     rng = Random(group)
     if group == 7191:
-        # A hollow shield keeps both silhouettes visible during perfect guard.
+        # Split silver rim and short cracks, open in the centre.
         r = 36+130*(1-(1-t)**3)
-        for size, color, width in [(r, GOLD, 5), (r-7, LIGHT, 2), (r*.69, RED, 3)]:
-            canvas.ring(size, color, width, .52)
-        for i in range(8):
-            a = i*TAU/8+t
-            canvas.ring(r+11, LIGHT, 3, .52, a,.39)
-            canvas.flare(*polar(a,r,.52), 7, LIGHT)
-    elif group == 7240:
+        for i in range(11):
+            a = i*TAU/11 + .12*t
+            extent = rng.uniform(.32,.56)
+            canvas.ring(r, (*STEEL,183), 6, .52, a,extent)
+            canvas.ring(r+2, LIGHT, 2, .52, a,extent*.77)
+            canvas.ring(r*.74, (*RED,162), 2, .52, -a,.25)
+            p = [polar(a+offset,r*size,.52) for offset,size in
+                 [(0,1),(.06,.89),(.15,.86),(.10,.72)]]
+            canvas.line(p,STEEL,2)
+            dist = r + rng.uniform(12,44)*t
+            canvas.poly([polar(a,dist,.52),polar(a+.08,dist-9,.52),
+                         polar(a+.035,dist+9,.52)], LIGHT)
+        return canvas.render(1-.94*t*t,.28,(100,142,194))
+    if group == 7240:
         r = 92-60*t
         for i in range(3):
             a = i*TAU/3+t*2.2
-            canvas.ring(r, GOLD, 3, 1,a,1.53)
-            canvas.ring(r*.79, RED, 4, 1,-a,1.7)
-            canvas.flare(*polar(a,r), 12, LIGHT)
-        canvas.flare(0,0, 12+34*t, LIGHT)
-    else:
-        # Angular contact sparks and a compact, asymmetric bowstring flash.
-        hit = group == 7190
-        r = (150 if hit else 110)*(1-(1-t)**3)+23
-        canvas.ring(r, (*RED,165), 3)
-        for i in range(16 if hit else 9):
-            a = rng.random()*TAU
-            distance = rng.uniform(.59,1.08)*r
-            start = distance*t**.65
-            mid = (distance+start)*.5
-            canvas.poly([polar(a,start),polar(a+.046,mid),polar(a,distance+22),
-                         polar(a-.046,mid)], GOLD if i%3 else LIGHT)
-        for angle in (.28, 1.85, 3.42, 4.99):
-            length = (140 if hit else 94)*(1-t)**2
-            canvas.poly([(0,0),polar(angle-.45,length*.24),polar(angle,length),
-                         polar(angle+.45,length*.24)], LIGHT)
-        canvas.flare(0,0,49*(1-t),LIGHT)
-    return canvas.render(1-.91*t**2)
+            canvas.ring(r, RED, 4, 1,a,1.53)
+            canvas.ring(r*.79, STEEL, 2, 1,-a,1.7)
+            # Branched projection circuits close in from the broken outer rim.
+            for j in range(3):
+                b = a+j*.54
+                nodes = [polar(b+da,r*k) for da,k in
+                         [(0,1.26), (0,1), (.16,.86), (.16,.64), (.28,.49)]]
+                canvas.line(nodes, (*RED,212), 3)
+                canvas.line(nodes[1:3], LIGHT, 1.5)
+                canvas.line([nodes[2], polar(b+.31,r*.84)], COPPER, 2)
+            canvas.flare(*polar(a,r), 6, LIGHT)
+        canvas.ring(9+22*t,RED,5)
+        canvas.flare(0,0, 9+24*t, LIGHT)
+        return canvas.render(1-.67*t**3,.47)
+    # Contact is thrown forward. Release has a narrower fan and a short backwash.
+    hit = group == 7190
+    r = (150 if hit else 110)*(1-(1-t)**3)+23
+    for i in range(29 if hit else 16):
+        a = rng.uniform(-1.36,1.22) if hit else rng.uniform(-.72,.72)
+        if i%4 == 0:
+            a += math.pi
+        d = rng.uniform(.45,1.04)*r
+        w = rng.uniform(.015,.085)
+        head = d + rng.uniform(6,26)
+        foot = d*t**.68
+        canvas.poly([polar(a,foot),polar(a+w,(d+foot)*.52),
+                     polar(a,head),polar(a-w*.4,d*.94)],
+                    rng.choice([COPPER,RED,STEEL,LIGHT]))
+    for i,a in enumerate([-.89,.13,.67,2.08,2.95,4.38]):
+        length = (125 if hit else 85)*rng.uniform(.53,1.26)*(1-t)**2
+        canvas.poly([(0,0),polar(a-.39,length*.21),polar(a,length),
+                     polar(a+.14,length*.35)],LIGHT if i%2 else RED)
+    canvas.flare(0,0,36*(1-t),LIGHT)
+    return canvas.render(1-.91*t**2,.37)
 
 
 def ground(group, frame, count):
@@ -148,30 +174,38 @@ def ground(group, frame, count):
         # Counter-rotating toothed rings, projected onto the floor by ZSS.
         for radius, teeth, sign in [(156,24,1),(105,12,-1)]:
             phase = t*TAU/teeth*sign
-            canvas.ring(radius,RED,9)
-            canvas.ring(radius-8,GOLD,3)
-            canvas.ring(radius+6,LIGHT,2)
+            canvas.ring(radius,BLOOD,14)
+            canvas.ring(radius-8,RED,4)
+            canvas.ring(radius+6,STEEL,2)
+            rng = Random(teeth)
             for i in range(teeth):
                 a = i*TAU/teeth+phase
-                canvas.poly([polar(a+v,radius+h) for v,h in
-                             [(-.064,4),(-.047,17),(.047,17),(.064,4)]], GOLD)
-                canvas.flare(*polar(a,radius-21),6,LIGHT)
-        canvas.ring(56,GOLD,3)
+                tooth = [polar(a+v,radius+h) for v,h in
+                         [(-.064,4),(-.047,17),(.047,17),(.064,4)]]
+                canvas.poly(tooth, rng.choice([COPPER,(142,65,44),RED]))
+                canvas.line(tooth[:3], LIGHT, 1.5)
+                canvas.line([polar(a-.03,radius+12),polar(a+.01,radius+7)],BLOOD,3)
+                canvas.ring(radius-20,RED,3,1,a,.14)
+                if i%3 == 0:
+                    canvas.flare(*polar(a,radius-21),5,LIGHT)
+        canvas.ring(56,COPPER,3)
         for i in range(6):
             a = TAU*i/6+t*.5
             canvas.line([polar(a,54),polar(a,91)],RED,6)
-        return canvas.render(.88)
+        return canvas.render(.96,.52)
     rng = Random(7270)
     canvas = Canvas(400,140,(260,113))
-    for i in range(25):
+    for i in range(12):
+        x = rng.uniform(-146,20)*(.15+t)
+        h = rng.uniform(14,48)*(1-t)
+        canvas.poly([(x-33,0),(x-51,-h),(x-7,-h*.4),(x+35,0)],
+                    (*rng.choice([STEEL,(123,108,104),BLOOD]),rng.randrange(48,113)))
+    for i in range(13):
         x = rng.uniform(-211,72)*(.15+t)
-        y = -rng.uniform(15,83)*4*t*(1-t)-2
-        canvas.line([(x,y),(x*.85,y*.72)], GOLD if i%3 else LIGHT,1.7)
-    for i in range(8):
-        x = rng.uniform(-148, 12)*(.15+t)
-        h = rng.uniform(16,49)*(1-t)
-        canvas.poly([(x-33,0),(x-32,-h),(x-7,-h*.4),(x+35,0)],(255,176,102,90))
-    return canvas.render(1-.95*t)
+        y = -rng.uniform(15,80)*4*t*(1-t)-2
+        canvas.line([(x,y),(x*.88,y*.84)], COPPER if i%3 else STEEL,1.6)
+    return canvas.render(1-.95*t,.07)
+
 
 def projectile(group, number):
     """Local +X follows travel. The opaque body stays inside the old hit range."""
@@ -193,48 +227,54 @@ def projectile(group, number):
     for side in (-1,1):
         length = 68+14*side
         shape([(tail-length,side*12),(tail+13,side*3),(tip-32,side*4),
-               (tail+13,side*9)], (*RED,132))
+               (tail+13,side*9)], (*RED,111))
         for i in range(4):
             x = tail+18-(i*23+phase*8)%87
             y = side*(6+((i*7+phase*3)%12))
-            canvas.line([point(x,y),point(x+13,y*.88)], (*GOLD,185),1.6)
+            canvas.line([point(x,y),point(x+13,y*.88)], (*STEEL,146),1.6)
     if group == 1205:
         w, guard, span = 11, 48, 24
-        steel = (177,214,255)
+        steel = (148,157,174)
         shape([(tail,-4),(guard,-4),(guard,4),(tail,4)],DARK)
         for x in range(tail+4,guard-3,7):
-            canvas.line([point(x,-4),point(x+3,4)], GOLD,2)
+            canvas.line([point(x,-4),point(x+3,4)], COPPER,2)
         for side in (-1,1):
             h = w*side
             profile = [(guard,h),(tip-34,h*.74)]
             edge = [point(x,y) for x,y in profile] + [point(tip,0)]
             canvas.poly([point(guard,0)] + edge,
-                  steel if side < 0 else (118,23,52))
+                  steel if side < 0 else (57,42,56))
             canvas.line(edge,LIGHT,2)
             bend = -10
-            shape([(guard-7,0),(guard+bend-4,span*side),(guard+7,h),(guard+15,0)],GOLD)
+            shape([(guard-7,0),(guard+bend-4,span*side),(guard+7,h),(guard+15,0)],COPPER)
             canvas.line([point(guard+bend-4,span*side), point(guard+5,h)],LIGHT,2)
-        canvas.line([point(guard,0),point(tip,0)],LIGHT,2)
-        canvas.flare(*point(guard,0),12,RED)
-        canvas.flare(*point(guard,0),6,LIGHT)
-        canvas.flare(*point(tail,0),6,GOLD)
-        canvas.flare(*point(tip-32-phase*9,-w*.8),8,LIGHT)
+        canvas.line([point(guard,0),point(tip-9,0)],DARK,3)
+        canvas.line([point(guard+12,0),point(tip-39,0)],RED,1)
+        x = tip-32-phase*9
+        shape([(x,-8),(x+5,-8),(x-6,-1),(x-16,-1)],LIGHT)
+        shape([(guard-8,0),(guard,-8),(guard+13,0),(guard,8)],DARK)
+        canvas.line([point(guard-3,-3),point(guard+8,0),point(guard-3,3)],COPPER,2)
+        canvas.flare(*point(tip-32-phase*9,-w*.8),5,LIGHT)
     else:
         heavy = group == 3005
-        for width,color in [(10,DARK),(7,RED),(2,LIGHT)]:
+        for width,color in [(11,DARK),(6,BLOOD),(2,STEEL)]:
             canvas.line([point(tail,0),point(tip-15,0)], color,width)
         for side in (-1,1):
             h = side*(17 if heavy else 12)
             shape([(tail-4,h),(tail+16,h*.7),(tail+37,0),(tail+11,0)],RED)
-            canvas.line([point(tail-4,h),point(tail+16,h*.7),point(tail+37,0)],GOLD,2)
-            shape([(tip-40,h),(tip,0),(tip-27,0)],GOLD if side==1 else LIGHT)
-            shape([(tip-35,h*.56),(tip-10,0),(tip-28,0)],RED)
+            canvas.line([point(tail-4,h),point(tail+16,h*.7),point(tail+37,0)],STEEL,1.5)
+            shape([(tip-40,h),(tip,0),(tip-27,0)],(78,82,96) if side==1 else STEEL)
+            canvas.line([point(tip-40,h),point(tip,0)], LIGHT if side<0 else DARK,2)
+            shape([(tip-35,h*.56),(tip-10,0),(tip-28,0)],BLOOD)
+            for i in range(3):
+                x = tail+6+i*7
+                canvas.line([point(x,h*.69),point(x+6,0)],DARK,2)
             if heavy:
-                canvas.line([point(tip-69,h),point(tip-50,h*.35)],GOLD,3)
+                canvas.line([point(tip-69,h),point(tip-50,h*.35)],COPPER,3)
         for x in (tail+32,tip-44,tip-50):
-            canvas.line([point(x,-5),point(x,5)],GOLD,2)
-        canvas.flare(*point(tip-35,0),[6,10,8][phase],LIGHT)
-    return canvas.render()
+            canvas.line([point(x,-5),point(x,5)],COPPER,2)
+        canvas.flare(*point(tip-35,0),[4,7,5][phase],LIGHT)
+    return canvas.render(glow=.1)
 
 
 def sprites():

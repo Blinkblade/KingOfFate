@@ -48,12 +48,12 @@ def sword(bank, index):
         row = [c[:3] for c in (art.getpixel((x,y)) for x in range(art.width)) if c[3]]
         rows.append(row or [(40,18,29)])
     rng = Random(4225+index)
-    ink, brass, ivory = (23,15,27),(187,123,62),(255,229,172)
-    steel = STEEL[style]
+    ink, brass, ivory = (21,17,27),(129,78,54),(201,171,134)
+    steel = mix(STEEL[style], (167,174,184), .34)
     if style in (0,2,6):
-        brass,ivory = (119,133,153),(219,235,255)
+        brass,ivory = (81,84,99),(184,194,208)
     if style in (3,5):
-        brass,ivory = (137,68,46),(248,191,134)
+        brass,ivory = (110,50,43),(196,140,111)
     image = Image.new('RGBA',(220,length+grip+8))
     draw = ImageDraw.Draw(image)
     def pt(x,y):
@@ -69,9 +69,9 @@ def sword(bank, index):
         for x in range(-r,r+1):
             c = row[round((x+r)*(len(row)-1)/(2*r))]
             image.putpixel(pt(x,y),mix(c,ink,.45))
-    for y in range(-grip+2,0,2*r):
+    for y in range(-grip+2,0,3*r):
         line([(-r,y),(r,y+r)],(134,81,54),2)
-        line([(-r,y+1),(0,y+r*.5)],ivory)
+        line([(-r,y+1),(0,y+r*.5)],brass)
     # Facets follow source pixels with a reflected band of warm light across the steel.
     edge = EDGES[style]
     for y in range(length+1):
@@ -82,16 +82,17 @@ def sword(bank, index):
         for x in range(-radius,radius+1):
             u = x/radius
             base = row[round((u+1)*.5*(len(row)-1))]
-            metal = mix(ink,steel,.73 if u<0 else .29)
-            c = mix(metal,base,.42)
+            metal = mix(ink,steel,.81 if u<0 else .27)
+            c = mix(metal,base,.55)
             if abs(u)<.18:
                 c = mix(ink,(169,29,40),.46 if style in (1,3,5,7) else .12)
             if radius-abs(x)<=2:
                 c = steel if x<0 else mix(steel,ink,.5)
-            streak = abs(t-.33-.035*u-.06*(index%5))
-            shine = max(0,1-streak/.12)*.5+max(0,1-streak/.02)*.36
-            c = mix(c,(255,247,224),shine+rng.uniform(-.055,.055))
-            if x==-radius: c = (255,241,215) if t<.86 else steel
+            streak = abs(t-.27-.065*u-.076*(index%5))
+            shine = max(0,1-streak/.19)*.34+max(0,1-streak/.016)*.19
+            # Stepped reflections and occasional worn edges, fixed in sprite space.
+            c = mix(c,(232,233,226),round(shine*7)/7+rng.uniform(-.035,.035))
+            if x==-radius: c = (239,237,218) if t<.86 and y%29>2 else steel
             if x==radius: c = ink
             image.putpixel(pt(x,y),c)
     # Hand-set guard profiles, inset details and thin broken reflections.
@@ -105,28 +106,31 @@ def sword(bank, index):
         line(arm[:4],brass,max(2,r))
         line(arm[:3],ivory,2)
         line(arm[4:6],(128,70,48),2)
-        if style in (1,4,7):
+        if style in (1,7):
             # The backswept branches break up the straight cross silhouette.
             arc = [(0,-r*2),(reach*.28,-span*.32),(reach*.61,-span*.43),
                    (reach*.80,-span*.66)]
             line(arc,ink,2*r+1)
             line(arc,brass,r)
             line(arc,ivory)
-        if style in (2,5,6,7):
+        if style in (5,6):
             line([(0,r),(reach*.32,span*.32),(reach*.66,span*.48)],ink,r+2)
             line([(0,r),(reach*.32,span*.32),(reach*.66,span*.48)],brass,r-1)
-    for y,sz in [(-grip+2*r,2*r),(0,3*r)]:
+    for y,sz in [(-grip+2*r,r+1),(0,2*r)]:
+        if y < 0:
+            line([(-sz,y),(sz,y)],ink,2*r+1)
+            line([(-sz,y-r),(sz,y-r)],brass,2)
+            line([(-sz,y),(0,y)],ivory)
+            continue
         if style in (0,2,4,6):
             # Engraved wheel and recessed boss.
             rad = sz if style in (4,6) else round(sz*.76)
             cx,cy = pt(0,y)
-            for scale,color in [(1,ink),(.84,ivory),(.69,brass),(.51,ink),(.32,steel)]:
+            for scale,color in [(1,ink),(.84,ivory),(.69,brass),(.51,ink),(.23,steel)]:
                 a = round(rad*scale)
                 draw.ellipse((cx-a,cy-a,cx+a,cy+a),fill=color)
             continue
         if style in (3,5):
-            if y < 0:
-                line([(0,y+sz),(0,y+sz*1.6)],brass,r)
             plate = [(-sz,y-sz*.6),(sz,y-sz*.6),(sz*.7,y+sz*.54),(0,y+sz*1.6),
                      (-sz*.7,y+sz*.54)]
             poly(plate,ink)
@@ -138,12 +142,13 @@ def sword(bank, index):
         line(diamond+[diamond[0]],brass,2)
         line(diamond[:3],ivory)
         poly([(0,y-sz*.7),(-sz*.56,y),(0,y+sz),(sz*.5,y)],(139,14,34))
-        line([(0,y-sz*.6),(-sz*.45,y),(0,y+sz*.4)],(255,115,85),2)
-    if style in (1,3,6,7):
-        for k in range(3):
-            y = round(length*(.21+k*.075))
-            line([(-r,y-r),(0,y+r),(r,y-r)],brass,2)
-    line([(0,length*.58),(0,length*.82)],mix(steel,ivory,.45))
+        line([(0,y-sz*.6),(-sz*.45,y),(0,y+sz*.4)],(182,75,66),2)
+    # Small nicks break the bevel without changing its overall silhouette.
+    for _ in range(length//17):
+        y = rng.randrange(length//7, length*3//4)
+        x = rng.randrange(-width//3,width//3)
+        line([(x-1,y+2),(x+2,y-1)],mix(ink,steel,.54))
+    line([(0,length*.6),(0,length*.74)],mix(steel,ink,.48))
     # A one-pixel dark keyline keeps silver edges readable against light stages.
     mask = image.getchannel('A')
     outline = Image.new('RGBA',image.size,ink)

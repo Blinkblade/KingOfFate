@@ -1,5 +1,7 @@
 # KingOfFate — 当前进展总览
 
+> [Archer 全特效风格统一与动态对照](iterations/20261212-archer-style.md)
+
 > [无限剑制精修与分层剑雨预览](iterations/20261212-archer-ubw.md)
 
 > [恢复原版剑雨、轻攻击挥空对照与实测](iterations/20261212-archer-whiff.md)
