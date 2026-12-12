@@ -1,5 +1,7 @@
 # KingOfFate — 当前进展总览
 
+> [Archer 特效修订与动态预览](iterations/20261212-archer-effects.md) · 重建使用 Pillow ≥ 9.1 和 `scripts/build_archer_art.ps1`。
+
 > [265 二轮修订与慢放](iterations/20261212-archer-air-bow.md) · 组 2690 使用跳跃腿部，放箭元素 12，t22。
 
 > **2026-12-12 · P6.5 首轮**　[动作清单](P6.5-inventory.md) · [改动、拼图与回归](iterations/20261212-archer-motion.md)。39 条配方覆盖 37 个战斗状态。M1–M5 观感签字 **BLOCKED**，下文立项时的描述供对照。

@@ -1,5 +1,7 @@
 # 交接文档（新窗口从零接手用）
 
+> [Archer 特效修订与动态预览](iterations/20261212-archer-effects.md) · 重建使用 Pillow ≥ 9.1 和 `scripts/build_archer_art.ps1`。
+
 > [265 二轮修订与慢放](iterations/20261212-archer-air-bow.md) · 组 2690 使用跳跃腿部，放箭元素 12，t22。
 
 > **2026-12-12 · P6.5 首轮**　[动作清单](P6.5-inventory.md) · [改动、拼图与回归](iterations/20261212-archer-motion.md)。39 条配方覆盖 37 个战斗状态。M1–M5 观感签字 **BLOCKED**，下文立项时的描述供对照。
@@ -240,7 +242,7 @@ design/characters/archer/
 | `posY` / `velY` 可以直接写 | ❌ ZSS 的位置触发器是**带空格**的 `pos y` / `vel y`。写成 `posY` 会在**加载期** panic（`Invalid data: posy`），症状是 `run_match_watch` 报 "no probe rows"，极易误判成探针没接上。先看 `save/logs/Ikemen_*.log` 的 `Engine error` |
 | 为了不动 `animElem` 可以重排帧序 | ❌ 把"最伸展帧"强行塞到固定元素会让动作**倒放跳帧**（262 曾是 `1,2,3,0,4,5,6,7`）。正确做法：帧按源顺序播放，把 ZSS 的 `animElem` 改到该动作真正的攻击帧。另外"reach 最大"不等于攻击帧：261 的峰值在收招、264 的 frame 6 是披风（130 世界），要取中段平滑峰并设合理上限 |
 | harness 改 `[Keys_P1]` 靠 `finally` 还原就够 | ❌ 被打断（Ctrl+C / 进程被杀 / 工具层拦截）时 `finally` 不执行，键位会**永久停在注入态**（`x=SPACE / y=RETURN / a=TAB / b=BACKSPACE / c=LSHIFT / z=LCTRL`），玩家的 A/S/Z/X/C/D 全部失效，只能手工改回 `save/config.ini`。2026-12-06 真实发生一次。现已加 `scripts/guard_keys.ps1`：启动前检测残留并从 `logs/keys_p1.snapshot.txt` 自动还原（没有快照则报错并给手工改法，绝不把注入键位当成用户自定义继续跑），键位正常则刷新快照；`verify_moves` / `inject_phases` / `framestep_probe` 三个 harness 都已接上。**用户报"按键不管用"时先查这一项** |
-| 重建 SFF 后特效改色还在 | ❌ `build_archer_art.ps1` 的 `transcode` 从源包重建**整个**容器，会把 `set-sprite` 做的特效改色冲掉（特效退回蓝紫/青色）。构建脚本末尾已接上 `tools/recolor_effects.py` 自动重跑；手工重建后忘了跑就按这个症状判断 |
+| 重建 SFF 后特效改色还在 | ❌ `build_archer_art.ps1` 的 `transcode` 从源包重建**整个**容器，会把 `set-sprite` 做的特效改色冲掉（特效退回蓝紫/青色）。构建脚本在转码后生成空中弓姿，再通过 `tools/build_archer_fx.py` 写入全部战斗特效及发射物 |
 | 导出特效审阅图用 `--force-palette 0` | ❌ 特效在 `asset_map.csv` 里标的是 `palette_index=source`（保留源色板），人物才是 force-palette 0。用统一色板导特效会**花屏**，那是导出方式的假象，不是素材坏了 |
 | 同一个文件里状态号可以重复 | ❌ **不行**。引擎 `compiler.go:6821` 遇到重复 StateDef 会 `Skipping duplicate` —— **只认第一份，第二份是死代码**。更坑的是批量改状态的脚本：`bounds[no]` 字典遇到重复号会被后者静默覆盖，改动全部写到死代码上、还不报错。2026-12-07 发现 `1150/1200/1300/1400/3000/3100` 各有两份，上一轮给气技加的震屏和特效**一个都没生效**。**批量改 ZSS 前必须先查重号**（`grep -c '^\[StateDef N;'`），改完确认 `unique == total` |
 | `type: A` 的状态可以站在地上 | ❌ 引擎会把「空中状态却在地面」判为已落地，**立刻把状态切走**，表现是 `STATE-MISS`（探针抓不到这个状态）。需要「先站着蓄力再起跳」时，状态头写 `type: S; physics: N`，起跳瞬间用 `statetypeSet{statetype: A; physics: A}` 切空中。265 踩过 |

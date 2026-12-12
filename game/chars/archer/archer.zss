@@ -2067,7 +2067,7 @@ if time = 0 {
 if animElem = 4 && var(10) = 0 {
     var(10) := 1;
     projectile{
-        projanim: 1005;
+        projanim: 3005;
         projid: 3001;
         postype: p1;
         offset: 84, -95;          # ★ Super 第一发
@@ -2106,7 +2106,7 @@ if animElem = 4 && var(10) = 0 {
 if animElem = 7 && var(10) = 1 {
     var(10) := 2;
     projectile{
-        projanim: 1005;
+        projanim: 3005;
         projid: 3002;
         postype: p1;
         offset: 84, -85;          # ★ Super 第二发
@@ -2145,7 +2145,7 @@ if animElem = 7 && var(10) = 1 {
 if animElem = 9 && var(10) = 2 {
     var(10) := 3;
     projectile{
-        projanim: 1005;
+        projanim: 3005;
         projid: 3003;
         postype: p1;
         offset: 84, -75;          # ★ Super 第三发

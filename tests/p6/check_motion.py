@@ -17,6 +17,21 @@ STATES = dict(zip(map(int, PARTS[1::2]), PARTS[2::2]))
 
 
 class MotionTests(unittest.TestCase):
+    def test_projectile_animation_keeps_collision(self):
+        projectiles = {int(n) for n in re.findall(r"\bprojanim:\s*(\d+)", ZSS)}
+        self.assertEqual(projectiles, {1005, 1155, 1205, 2700, 3005, *range(3105, 3115)})
+        for action in projectiles:
+            with self.subTest(action=action):
+                frames = ACTIONS.action(action).elements
+                self.assertEqual(len({(f.group, f.image) for f in frames}), 3)
+                for name in ("clsn1", "clsn2"):
+                    boxes = [getattr(f, name) for f in frames]
+                    self.assertTrue(all(boxes))
+                    self.assertEqual(len({tuple(tuple(b.to_list()) for b in rects)
+                                          for rects in boxes}), 1)
+                for f in frames:
+                    self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+
     def test_unique_states(self):
         self.assertEqual(len(STATES), len(PARTS[1::2]))
 
