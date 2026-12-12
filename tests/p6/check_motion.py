@@ -23,14 +23,34 @@ class MotionTests(unittest.TestCase):
         for action in projectiles:
             with self.subTest(action=action):
                 frames = ACTIONS.action(action).elements
-                self.assertEqual(len({(f.group, f.image) for f in frames}), 3)
+                if action >= 3105:
+                    self.assertEqual([(f.group, f.image, f.time) for f in frames],
+                                     [(3105, action - 3105, 4)])
+                else:
+                    self.assertEqual(len({(f.group, f.image) for f in frames}), 3)
                 for name in ("clsn1", "clsn2"):
                     boxes = [getattr(f, name) for f in frames]
                     self.assertTrue(all(boxes))
                     self.assertEqual(len({tuple(tuple(b.to_list()) for b in rects)
                                           for rects in boxes}), 1)
                 for f in frames:
-                    self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+                    self.assertEqual(SPRITES.sprite(f.group, f.image).format,
+                                     0 if action >= 3105 else 12)
+
+    def test_light_follow_through(self):
+        # Preserve startup, active ticks and total length while holding the
+        # extended pose into recovery without giving it another hitbox.
+        for n, start, total, pose, hold in [(230, 8, 20, 6, 3), (400, 6, 21, 4, 5),
+                                            (430, 8, 22, 5, 3), (600, 8, 23, 3, 4),
+                                            (630, 6, 20, 4, 4)]:
+            with self.subTest(state=n):
+                ticks = [f for f in ACTIONS.action(n).elements for _ in range(f.time)]
+                self.assertEqual(len(ticks), total)
+                self.assertEqual([i for i, f in enumerate(ticks) if f.clsn1],
+                                 list(range(start, start + 3)))
+                end = start + 3
+                self.assertEqual([(f.group, f.image) for f in ticks[end-1:end+hold]],
+                                 [(n, pose)] * (hold + 1))
 
     def test_unique_states(self):
         self.assertEqual(len(STATES), len(PARTS[1::2]))

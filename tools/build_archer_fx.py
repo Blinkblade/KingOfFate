@@ -173,20 +173,15 @@ def ground(group, frame, count):
 
 def projectile(group, number):
     """Local +X follows travel. The opaque body stays inside the old hit range."""
-    rain = group == 3105
-    variant = number % 10 if rain else 0
-    phase = number//10 if rain else number
-    angle = math.pi/2 if rain else math.pi/4 if group == 2700 else 0
+    phase = number
+    angle = math.pi/4 if group == 2700 else 0
     co, si = math.cos(angle), math.sin(angle)
     canvas = Canvas(500,590,(204,252))
     def point(x,y):
         return x*co-y*si, x*si+y*co
     def shape(coords, color):
         canvas.poly([point(x,y) for x,y in coords],color)
-    if rain:
-        tip = [110,142,142,177,171,242,281,206,296,269][variant]
-        tail = -round(tip*.47)
-    elif group == 1205:
+    if group == 1205:
         tail, tip = 0,202
     elif group == 2700:
         tail, tip = -75,75
@@ -201,35 +196,23 @@ def projectile(group, number):
             x = tail+18-(i*23+phase*8)%87
             y = side*(6+((i*7+phase*3)%12))
             canvas.line([point(x,y),point(x+13,y*.88)], (*GOLD,185),1.6)
-    if rain or group == 1205:
-        w = [8, 12, 9, 15, 12, 17, 14, 12, 21, 18][variant] if rain else 11
-        guard = 0 if rain else 48
-        span = 23+variant*2 if rain else 24
-        steel = [(177,214,255), (254,170,86), (255,92,89)][variant%3]
+    if group == 1205:
+        w, guard, span = 11, 48, 24
+        steel = (177,214,255)
         shape([(tail,-4),(guard,-4),(guard,4),(tail,4)],DARK)
         for x in range(tail+4,guard-3,7):
             canvas.line([point(x,-4),point(x+3,4)], GOLD,2)
         for side in (-1,1):
             h = w*side
             profile = [(guard,h),(tip-34,h*.74)]
-            if rain and variant % 3 == 1:
-                profile = [(guard,h), (tip*.24,h*1.18), (tip*.36,h*.65),
-                           (tip*.73,h*.65), (tip*.77,h), (tip*.87,h*.74)]
-            elif rain and variant % 3 == 2:
-                profile = [(guard,h*.66), (tip*.21,h), (tip*.8,h), (tip*.94,h*.55)]
             edge = [point(x,y) for x,y in profile] + [point(tip,0)]
             canvas.poly([point(guard,0)] + edge,
                   steel if side < 0 else (118,23,52))
             canvas.line(edge,LIGHT,2)
-            bend = (-1,0,1)[variant%3]*10
+            bend = -10
             shape([(guard-7,0),(guard+bend-4,span*side),(guard+7,h),(guard+15,0)],GOLD)
             canvas.line([point(guard+bend-4,span*side), point(guard+5,h)],LIGHT,2)
         canvas.line([point(guard,0),point(tip,0)],LIGHT,2)
-        if rain:
-            for i in range(variant//3+1):
-                x = tip*(.17+.095*i)
-                shape([(x-6,0),(x,-4),(x+6,0),(x,4)], GOLD)
-                canvas.flare(*point(x,0), 3, LIGHT)
         canvas.flare(*point(guard,0),12,RED)
         canvas.flare(*point(guard,0),6,LIGHT)
         canvas.flare(*point(tail,0),6,GOLD)
@@ -259,8 +242,9 @@ def sprites():
         draw = ground if group >= 7270 else pulse if group in (7190,7191,7240,7250) else slash
         for i in range(count):
             yield group,i,draw(group,i,count)
-    for group in (1005,1205,2700,3005,3105):
-        for i in range(30 if group == 3105 else 3):
+    # Leave the ten mapped UBW sprites (source 4225 -> 3105) untouched.
+    for group in (1005,1205,2700,3005):
+        for i in range(3):
             yield group,i,projectile(group,i)
 
 

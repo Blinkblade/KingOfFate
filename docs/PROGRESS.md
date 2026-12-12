@@ -1,5 +1,7 @@
 # KingOfFate — 当前进展总览
 
+> [恢复原版剑雨、轻攻击挥空对照与实测](iterations/20261212-archer-whiff.md)
+
 > [Archer 特效修订与动态预览](iterations/20261212-archer-effects.md) · 重建使用 Pillow ≥ 9.1 和 `scripts/build_archer_art.ps1`。
 
 > [265 二轮修订与慢放](iterations/20261212-archer-air-bow.md) · 组 2690 使用跳跃腿部，放箭元素 12，t22。
