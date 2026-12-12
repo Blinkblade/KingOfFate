@@ -145,8 +145,10 @@ if animElem = 3 {
         hitsound: 5, 0;               # 命中音效
         guardsound: 6, 0;             # 防御音效
         ground.type: High;            # 地面受击类型
-        ground.slidetime: 5;          # 地面滑动时间
-        ground.hittime: 11;           # 地面受击硬直
+        ground.slidetime: 6;          # 地面滑动时间
+        ground.hittime: 14;           # 地面受击硬直（★ 必须与 Animation 200 的总长相配：
+                                      #   帧优势 = hittime - (total - startup - 1)，要 >= 0。
+                                      #   原值 11 配 20 tick 的动画 = -5，打中了对手先动。）
         ground.velocity: -4;          # 地面击退速度
         airguard.velocity: -1.9, -.8; # 空中防御击退
         air.type: High;               # 空中受击类型
@@ -188,7 +190,7 @@ if animElem = 5 {
         pausetime: 12, 12;            # 重技停顿更久 → 手感更"重"
         sparkno: 0;
         sparkxy: -10, -76;
-        hitsound: 5, 1;
+        hitsound: 1, 1;   # [P6] 原 5,1 在本角色音效库里不存在
         guardsound: 6, 0;
         ground.type: High;
         ground.slidetime: 8;
@@ -274,7 +276,7 @@ if animElem = 3 {
         pausetime: 13, 13;
         sparkno: 0;
         sparkxy: -10, -66;
-        hitsound: 5, 2;
+        hitsound: 11, 0;   # [P6] 原 5,2 在本角色音效库里不存在
         guardsound: 6, 0;
         ground.type: High;
         ground.slidetime: 10;
@@ -384,7 +386,7 @@ if animElem = 7 {
 }
 
 if animElem = 7 {
-    call CSnd(800, 1, 1);
+    call CSnd(800, 0, 1);   # [P6] 原 800,1 在本角色音效库里不存在，改为 800,0
 }
 
 call EndState(0);
@@ -433,7 +435,7 @@ if animElem = 6 {
             priority: 5, Hit;
             pausetime: 15, 15;
             sparkxy: -10, -60;
-            hitsound: 5, 4;
+            hitsound: 100, 0;   # [P6] 原 5,4 在本角色音效库里不存在
             guardsound: 6, 0;
             ground.type: Low;
             ground.slidetime: 12;
@@ -452,7 +454,7 @@ if animElem = 6 {
             priority: 4, Hit;
             pausetime: 15, 15;
             sparkxy: -10, -60;
-            hitsound: 5, 4;
+            hitsound: 100, 0;   # [P6] 原 5,4 在本角色音效库里不存在
             guardsound: 6, 0;
             ground.type: Low;
             ground.slidetime: 12;
@@ -509,7 +511,7 @@ if animElem = 6 {
         priority: 5, Hit;
         pausetime: 18, 18;
         sparkxy: -10, -60;
-        hitsound: 5, 5;
+        hitsound: 5, 0;   # [P6] 原 5,5 在本角色音效库里不存在
         guardsound: 6, 0;
         ground.type: Low;
         ground.slidetime: 16;

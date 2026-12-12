@@ -1,0 +1,65 @@
+"""Regression checks for Archer's animation timing. Run from the repository root."""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from kofassets import air, sff
+
+BASE = ROOT / "game/chars/archer/archer"
+ACTIONS = air.Air.load(str(BASE.with_suffix(".air")))
+SPRITES = sff.Sff.load(str(BASE.with_suffix(".sff")))
+ZSS = re.sub(r"#.*", "", BASE.with_suffix(".zss").read_text("utf8"))
+PARTS = re.split(r"(?mi)^\[statedef\s+(-?\d+)[;\]]", ZSS)
+STATES = dict(zip(map(int, PARTS[1::2]), PARTS[2::2]))
+
+
+class MotionTests(unittest.TestCase):
+    def test_unique_states(self):
+        self.assertEqual(len(STATES), len(PARTS[1::2]))
+
+    def test_melee_timing(self):
+        for n in [200, 210, 230, 240, 400, 410, 430, 440, 600, 610, 630, 640,
+                  250, 251, 252, 253, 260, 261, 262, 263, 264, 266, 267]:
+            with self.subTest(state=n):
+                self.assertRegex(STATES[n], rf"\banim:\s*{n};")
+                frames = ACTIONS.action(n).elements
+                first = next(i for i, f in enumerate(frames, 1) if f.clsn1)
+                for event in ("explod", "hitDef"):
+                    trigger = re.search(
+                        rf"if animElem = (\d+) \{{[^{{}}]*\b{event}\{{", STATES[n])
+                    self.assertIsNotNone(trigger, event)
+                    self.assertEqual(int(trigger[1]), first, event)
+
+    def test_air_heavy_uses_body_sprites(self):
+        frames = ACTIONS.action(640).elements
+        self.assertTrue(all(SPRITES.sprite(f.group, f.image).height >= 150 for f in frames))
+        self.assertIn((640, 6), [(f.group, f.image) for f in frames if f.clsn1])
+
+    def test_bow_release(self):
+        for n, tick in [(265, 22), (1000, 3), (1150, 10)]:
+            with self.subTest(state=n):
+                frames = ACTIONS.action(n).elements
+                trigger = re.search(r"if animElem = (\d+)[^{]*\{[^{}]*projectile\{", STATES[n])
+                index = int(trigger[1]) - 1
+                self.assertEqual(sum(f.time for f in frames[:index]), tick)
+                self.assertEqual(frames[index].image, 9)
+        self.assertNotIn("angledraw", STATES[265].lower())
+        draw = [f for f in ACTIONS.action(265).elements if f.group == 2690]
+        self.assertEqual([f.image for f in draw], list(range(3, 12)))
+        for frame in draw:
+            sprite = SPRITES.sprite(frame.group, frame.image)
+            self.assertEqual((sprite.format, sprite.pal_index), (0, 0))
+            self.assertLess(sprite.height, sprite.axis_y, "boots must clear the AIR axis")
+
+    def test_dodge_window(self):
+        for n in (110, 115, 117):
+            frames = ACTIONS.action(n).elements
+            self.assertEqual([bool(f.clsn2) for f in frames for _ in range(f.time)],
+                             [False] * 12 + [True] * 8, n)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2,15 +2,43 @@
 
 A 2D fighting game project built on top of the **[IKEMEN GO](https://github.com/ikemen-engine/Ikemen-GO)** engine.
 
-KingOfFate targets a classic 4-button KOF-style fighting experience (light punch / light kick / heavy punch /
-heavy kick, throws, specials, supers) and focuses on **game content, character design, combat rules, CPU AI,
-tooling and testing** rather than re-implementing a fighting-game engine.
+KingOfFate focuses on **game content, character design, combat rules, CPU AI, tooling and testing**
+rather than re-implementing a fighting-game engine.
+
+### 设计宗旨（2026-10-02 定版）
+
+> **让每个人都能轻松放技能的格斗游戏。**
+
+- **人人能放**：没有任何搓招。所有技能都是「方向 + 按钮」或「按钮 + 按钮」。
+- **量大管饱**：招式多、量大。每个角色 12 个普通招式起、8 个以上气键技能。
+- **反制为纲**：策略深度来自「用自己的一整套招式去反制对方可能放出的各种技能」，
+  而不是来自把指令搓成连招。
+
+**操作分层只有一条规则**：
+
+```text
+只用 A / S / Z / X   →  不耗气的普通招式（轻拳 / 重拳 / 轻脚 / 重脚）
+带 C 或 D            →  消耗气槽的技能（C = 中型，D = 大型，C+D = 终极技）
+```
+
+完整设计见 **[`docs/game-design-charter.md`](docs/game-design-charter.md)（游戏设计总纲）**。
+该文件是方向性文件，高于阶段计划与迭代记录。
 
 ---
 
 ## Status
 
-**Current phase: `P5 — Character Asset Tooling` — ✅ PASS · next: `P6 — First Final-Art Character`**
+**Current phase: `P6 — First Final-Art Character` — 🚧 IN PROGRESS (branch
+`feature/p6-first-final-art-character`)**
+
+P6 is the first character that stands on **final art** instead of KFM placeholder:
+`game/chars/archer/` (Archer / EMIYA), built on the Zoner skeleton P4 validated, with the
+sprite set coming from the MUGEN community and every source registered in
+[`assets/LICENSE_MANIFEST.csv`](assets/LICENSE_MANIFEST.csv). It is playable now, with
+temporarily simplified commands so the moves can be verified by hand. The art source is
+being upgraded to a high-resolution pack before the phase is called done; the state of
+that, and everything already finished, is in
+[`docs/development_status.md`](docs/development_status.md).
 
 P1 validated the character execution chain by measurement, P2 turned it into a cloneable
 4-button template (`game/chars/_template/`), and P3 cloned that template into the project's
@@ -25,13 +53,40 @@ read and validate an animation table, and check whether a character directory is
 enough to reach Runtime. Everything is read-only and dependency-free, and the tools found a
 real defect in existing content on their first run.
 
-See [`docs/development_status.md`](docs/development_status.md) for the authoritative, always-up-to-date phase
-status, [`docs/P5-summary.md`](docs/P5-summary.md) for the current handoff notes
-([`docs/P4-summary.md`](docs/P4-summary.md), [`docs/P3-summary.md`](docs/P3-summary.md), [`docs/P2-summary.md`](docs/P2-summary.md), [`docs/P1-summary.md`](docs/P1-summary.md) and
-[`docs/P0-summary.md`](docs/P0-summary.md) for the earlier ones), [`docs/character_asset_tooling.md`](docs/character_asset_tooling.md)
-for the asset tools, [`docs/ikemen_character_architecture.md`](docs/ikemen_character_architecture.md)
-for how a character is built, [`docs/phase_reports/`](docs/phase_reports/) for per-phase summaries, and
-[`docs/iterations/`](docs/iterations/) for the engineering log of how the project got here.
+**Starting fresh?** Read [`docs/HANDOFF.md`](docs/HANDOFF.md) first — it carries the background, the
+current state, the tracker of what is still broken, and the list of mistakes this project has already
+made (most of which produce no engine error at all).
+
+Then [`docs/PROGRESS.md`](docs/PROGRESS.md) for the overview and the single task list,
+[`docs/game-design-charter.md`](docs/game-design-charter.md) for the design (highest authority on
+direction), and [`docs/GLOSSARY.md`](docs/GLOSSARY.md) to align vocabulary before discussing anything.
+
+Phase history lives in [`docs/development_status.md`](docs/development_status.md) and
+[`docs/P6-summary.md`](docs/P6-summary.md) (`P5`, `P4`, `P3`, `P2`, `P1` and `P0` summaries for the
+earlier ones), the asset tools in [`docs/character_asset_tooling.md`](docs/character_asset_tooling.md),
+how a character is built in [`docs/ikemen_character_architecture.md`](docs/ikemen_character_architecture.md),
+per-phase reports in [`docs/phase_reports/`](docs/phase_reports/), and the engineering log of how the
+project got here in [`docs/iterations/`](docs/iterations/).
+
+---
+
+## Archer — the first final-art character
+
+`game/chars/archer/` (Archer / EMIYA, *Fate/stay night*) is the character that leaves placeholder art
+behind: a high-resolution sprite set, four selectable palettes, twin blades, arrow projectiles, and a
+Reality Marble ultimate.
+
+| Standing off | Mid-slash | Reversal combo |
+| --- | --- | --- |
+| ![Two Archers facing off, red coat against black coat, both holding twin blades](docs/images/p6/archer_01.png) | ![Archer swinging a blade with a white slash arc trailing the swing](docs/images/p6/archer_04.png) | ![A REVERSAL counter shown on screen as the two fighters exchange blows](docs/images/p6/archer_08.png) |
+
+Both sides are AI-controlled (level 8) in a mirror match on `stage0`. The frames are captured from the
+real engine, not composed:
+
+```powershell
+pwsh -File tests/p1/capture_match.ps1 -P1 archer -P2 archer -Stage stage0 -Ai1 8 -Ai2 8 `
+     -WarmupSec 6 -Shots 8 -ShotIntervalSec 2 -Prefix archer -OutDir docs\images\p6
+```
 
 ---
 
@@ -173,6 +228,24 @@ pwsh -File scripts/test.ps1 -RuntimeTest     # smoke + a real engine launch chec
 
 The asset tools need Python 3.8+ and **no third-party packages**; see
 [`docs/character_asset_tooling.md`](docs/character_asset_tooling.md).
+
+### Move acceptance (runtime, per move)
+
+Unit tests cannot tell whether a move actually connects, costs what the move list says, or leaves you
+able to act afterwards. `tests/p6/verify_moves.ps1` answers that by running the real engine with a
+telemetry probe wired into the character: one line per tick with state, position, velocity, power,
+both lifebars, distance, control flag and effect counts, and 30 recipes that assert it.
+
+```powershell
+pwsh -File tests/p6/verify_moves.ps1 -Pass all           # 30 recipes + the perfect-guard pass
+pwsh -File tests/p6/verify_moves.ps1 -List               # list recipes without running anything
+pwsh -File tests/p6/verify_moves.ps1 -Pass moves -Only 25,26,28   # isolate specific recipes
+```
+
+Every expected value is derived from the `.zss` source (`hitDef.damage`, the `StateDef` header
+`poweradd`, the body's `powerAdd`), so a changed move cannot silently keep an old expectation.
+Current state: **30/30 recipes and the perfect-guard pass**. Output lands in `logs/p6/verify/`
+(`report.md` for humans, `run.csv` for per-tick data).
 
 ---
 
