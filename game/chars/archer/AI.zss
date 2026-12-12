@@ -138,7 +138,7 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     # ★ 排在最前面（防御之后）—— Zoner 最怕的就是被跳进来，
     #   优先级必须高于一切进攻规则。
     # ========================================================================
-    if ctrl && stateType = S && $p2air && var(1) = 0 && p2BodyDist x = [25, 160] {
+    if ctrl && stateType = S && $p2air && power >= 400 && var(1) = 0 && p2BodyDist x = [25, 160] {
         var(1) := 120;
         changeState{value: 1100}
     }
