@@ -30,7 +30,7 @@ ignoreHitPause if roundState = 2 {
         t = 168 + i*62
         probe += f"""
         if gameTime = {t} {{
-            posSet{{x: -68; y: 0}}
+            posSet{{x: -20; y: 0}}
             velSet{{x: 0; y: 0}}
             powerSet{{value: {value}}}
             var(1) := 0;
@@ -42,7 +42,9 @@ ignoreHitPause if roundState = 2 {
     rows = read_trace(LOG)
     for i, value in enumerate(VALUES):
         samples = [rows[169+i*62+j] for j in range(3)]
-        if not all(v[4] == 1 for v in samples) or abs(samples[0][5]-80) > 1:
+        # Measure the gate in range. check_reserve separately covers gap 80
+        # with both a stationary target and an incoming one.
+        if not all(v[4] == 1 for v in samples) or abs(samples[0][5]-32) > 1:
             raise AssertionError(f"Bad air fixture: {samples}")
         cast = [v for v in samples if v[0] == 1100]
         if value < 400:
@@ -118,7 +120,8 @@ def ground_ai():
     ai = (BASE.parent / "AI.zss").read_text("utf8")
     # One decision per case. Lock the dice for that decision only. var(56)
     # names the desired random branch, not the actual state to enter.
-    pattern = r"random <= [0-9]+(?= \{\s*var\(1\) := [0-9]+;\s*changeState\{value: (\d+))"
+    pattern = (r"random <= [0-9]+(?= \{\s*(?:var\(42\) := \d+;\s*)?"
+               r"var\(1\) := [0-9]+;\s*changeState\{value: (\d+))")
     fixture, count = re.subn(pattern, r"var(56) = \1", ai)
     if count != 7 or "changeState{value: 1200}" in ai:
         raise AssertionError("Review the CPU entry points and probability fixtures")
@@ -135,8 +138,10 @@ ignoreHitPause if roundState = 2 {
     for state, _, cost, gain in MOVES:
         if state in (1100,1200):
             continue  # Airborne target tested separately. No CPU route for 1200.
-        gate = 1000 if state == 3000 else cost
-        amounts = sorted({cost-1,cost,cost+1,gate-1,gate,gate+1})
+        gate = cost
+        amounts = [cost-1,cost,cost+1]
+        if state == 3000:
+            amounts.extend([999,1000,1001])
         for amount in amounts:
             if amount > 2000:
                 continue
@@ -146,6 +151,7 @@ ignoreHitPause if roundState = 2 {
             probe += f"""
         if gameTime = [{t},{t+5}] {{
             var(56) := {state};
+            var(42) := 0;
             posSet{{x: {12-gap}; y: 0}}
             velSet{{x: 0; y: 0}}
             powerSet{{value: {amount}}}

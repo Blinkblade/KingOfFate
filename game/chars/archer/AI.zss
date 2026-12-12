@@ -34,13 +34,12 @@
 # 本角色的顺序表（改顺序 = 改行为，必须重跑 Runtime 验证）：
 #
 #   ① 防御        对手正在攻击且在防御距离内 → 公共状态 120
-#   ② 对空必杀    对手在空中 + 25–160 + 冷却结束 → 1100（升龙上勾拳）
+#   ② 对空必杀    对手在空中 + 预计进入升斩范围 + 400 气 + 冷却结束 → 1100
 #   ③ 对空 Normal 对手在空中 + 很近 → 410（蹲重拳，快但够不到高）
-#   ④ Super       Power ≥ 800  + 远距离 + 冷却 + 概率 → 3000
+#   ④ 满气优先考虑 3100；其次 Power ≥ 800 + 远距离 + 冷却 + 概率 → 3000
 #   ⑤ 斜下射箭     Power ≥ 300  + 中远距离 + 冷却 + 概率 → 1150
 #   ⑤b 突进斩      Power ≥ 600  + 中距离 + 冷却 + 概率 → 1300（主动制造局面）
 #   ⑤c 跳劈下压    Power ≥ 600  + 近距离 + 对手站防 + 概率 → 1400（Overhead）
-#   ⑤d 终极技      Power ≥ 2000 + 中远距离 + 概率 → 3100
 #   ⑥ Projectile  远距离（≥ 95）+ 冷却结束 → 1000    ★ Zoner 主力手段
 #   ⑦ 长手牵制    重斩可达或对方正冲入 → 210（外缘 84）★ 第二手段
 #   ⑧ 中距离普通技 35–57 → 240 / 230 / 440（按概率分摊）
@@ -54,13 +53,12 @@
 #
 # ---------------------------------------------------------------------------
 # ★ 为什么 ④⑤ 都有"概率闸门"（random）：两条的距离波段有重叠
-#   （④ 是 100+，⑤ 是 60+）。如果 ④ 只写 `power >= 1000`，那么只要气够，
+#   （D 是 100+，⑤ 是 60+）。如果 D 只写 `power >= 800`，那么只要气够，
 #   ⑤ 永远轮不到 —— 那就正好犯了 E6 的错（一条宽条件吞掉后面全部）。
 #   加上 `random <= N` 之后两条各自的触发概率独立，都能被观测到。
 #
 # ★ ⑥ 是唯一**没有 random 闸门**的进攻规则，因为它靠 `var(1)` 冷却节流
-#   （90 tick），行为上就是"每隔一段时间发一枚"。这是刻意的：
-#   投射物是 Zoner 的主要手段，不该用概率压制它的出现频率。
+#   （90 tick）。只在未留气时兜底，避免每次刚攒到 300 就花掉。
 #
 #   阈值取 95 px（不是 110）：P4 实测发现，若要求 110，本角色后跳一次
 #   （后跳位移约 30–50 px）之后仍然够不到发波距离，AI 会在整局里几乎不放波 ——
@@ -137,10 +135,19 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     let longR = $gap >= 35 && ($intercept ||
         ($gap <= $reach && $laststep >= -1 && var(41) = 0));
 
+    # 一轮常规射击之后，限时争取一次 D 的机会。对空、防守仍优先。
+    # 残血或对手即将被击倒时，允许直接用低费用招式收尾。
+    if var(42) > 0 {
+        var(42) := var(42) - 1;
+    }
+    let saving = var(42) > 0 && life * 4 > lifeMax && p2Life * 5 > (enemyNear, lifeMax);
+    let ready = power >= 800 && $gap = [100, 320] && !$intercept;
+
     # 不让两个低气角色隔空互等。用已有的前冲补距，接近后停步。
     # 目标主动冲入时守在原地迎击，射击与防御仍优先。
     let approach = ctrl && stateType = S && $grounded && $gap > 57 &&
-        !$intercept && p2MoveType != A && ($gap < 60 || power < 300 || var(1) > 0);
+        !$intercept && p2MoveType != A &&
+        ($gap < 60 || power < 300 || var(1) > 0 || ($saving && !$ready));
     if $approach {
         var(40) := min(12, var(40) + 1);
     } else {
@@ -166,20 +173,18 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
 
     # ========================================================================
     # ② 对空必杀 —— State 1100「升龙上勾拳」
-    # 只在**对手真的在空中**时使用：这就是这招的设计用途，
-    # 也是"AI 真的会防空"的证据。判定框到 y = -152（见 .zss 的 1100）。
-    # ★ 排在最前面（防御之后）—— Zoner 最怕的就是被跳进来，
-    #   优先级必须高于一切进攻规则。
+    # 固定空中目标身距 32 能中、48 已挥空；身距 80 每 tick 逼近 5 也能截到。
+    # 按起手 9 tick 估算，避免追着后跳花掉 400 气。留气时仍允许合法对空。
     # ========================================================================
-    if ctrl && stateType = S && $p2air && power >= 400 && var(1) = 0 && p2BodyDist x = [25, 160] {
+    if ctrl && stateType = S && $p2air && power >= 400 && var(1) = 0 &&
+        $gap = [25, 160] && $laststep >= -1 && $gap <= 38 + 9 * $speed {
         var(1) := 120;
         changeState{value: 1100}
     }
 
     # ========================================================================
     # ③ 对空 Normal —— State 410「蹲重拳」（判定到 y = -112）
-    # 对手在空中且已经很近时用：1100 起手 12 tick 太慢，410 只要 8 tick。
-    # 与 ② 的分工是"距离/速度"，不是"随便挑一个"。
+    # 升斩不可用时仍可免费应对近身跳入。
     # ========================================================================
     if ctrl && stateType != A && $p2air && p2BodyDist x < 45 && random <= 600 {
         changeState{value: 410}
@@ -203,11 +208,20 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     }
 
     # ========================================================================
+    # ④ 满槽先判断剑雨，避免被同距离的 D、斜射、突进斩提前花掉。
+    if ctrl && stateType = S && $grounded && var(1) = 0 &&
+        power >= 2000 && $gap = [90, 320] && !$intercept && random <= 400 {
+        var(42) := 0;
+        var(1) := 240;
+        changeState{value: 3100}
+    }
+
     # ④ Super —— State 3000（Power ≥ 800，伪·螺旋剑命中后爆炸）
     # 概率闸门保证它不会吞掉 ⑤ ⑥（见文件头说明）。
     # ========================================================================
     if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 1000 && p2BodyDist x = [100, 320] && random <= 250 {
+        $ready && random <= 250 {
+        var(42) := 0;
         var(1) := 200;
         changeState{value: 3000}
     }
@@ -218,7 +232,8 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     #   ★ 新操作体系（2026-10-02）：不再用旧的 EX(1010)，改用气键技能。
     # ========================================================================
     if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 300 && p2BodyDist x = [60, 320] && random <= 400 {
+        !$saving && power >= 300 && p2BodyDist x = [60, 320] && random <= 400 {
+        var(42) := 1680;
         var(1) := 160;
         changeState{value: 1150}
     }
@@ -229,7 +244,7 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     #     总纲 §3.5 要求 AI 的行为目标是制造局面，而不是算出最优连段。
     # ========================================================================
     if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 600 && p2BodyDist x = [80, 220] && random <= 300 {
+        !$saving && power >= 600 && p2BodyDist x = [80, 220] && random <= 300 {
         var(1) := 200;
         changeState{value: 1300}
     }
@@ -239,19 +254,9 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     #   对手在防御时用：制造"必须站防"的局面。
     # ========================================================================
     if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 600 && p2BodyDist x = [30, 90] && p2StateType != A && random <= 250 {
+        !$saving && power >= 600 && p2BodyDist x = [30, 90] && random <= 250 {
         var(1) := 200;
         changeState{value: 1400}
-    }
-
-    # ========================================================================
-    # ⑤d 终极技 —— State 3100（C+D，2000 气）
-    #   满气才放，且只对中远距离（对手来不及贴身打断）。
-    # ========================================================================
-    if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 2000 && p2BodyDist x = [90, 320] && random <= 400 {
-        var(1) := 240;
-        changeState{value: 3100}
     }
 
     # ========================================================================
@@ -263,7 +268,8 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     # ★ 必须自带气量门槛：AI 是直接 changeState，**绕过 command.zss 的路由层**，
     #   路由里那条 `power >= 300` 对 AI 完全不生效。没有这一行，
     #   AI 在 0 气时照样能出箭（扣气被引擎夹在 0），等于白嫖。
-    if ctrl && stateType = S && $grounded && var(1) = 0 && $farR && power >= 300 {
+    if ctrl && stateType = S && $grounded && var(1) = 0 && $farR && !$saving && power >= 300 {
+        var(42) := 1680;
         var(1) := 90;
         changeState{value: 1000}
     }

@@ -14,16 +14,19 @@ from check_whiff import BASE, ENGINE, ROOT
 
 FIELDS = ("tick round phase player state time hp enemy_hp power enemy_state "
           "x y gap anim ctrl projectiles facing perfect_guard cooldown hit blocked "
-          "enemy_x enemy_y enemy_power enemy_projectiles enemy_facing").split()
+          "enemy_x enemy_y enemy_power enemy_projectiles enemy_facing "
+          "reserve standing enemy_grounded guard_threat enemy_crouching").split()
 PROBE = """[StateDef -2]
 ignoreHitPause if roundState >= 1 {
     printToConsole{
-        text: "MATCH,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%d,%d,%d";
+        text: "MATCH,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d,%d";
         params: gameTime, roundNo, roundState, playerNo, stateNo, time, life, p2Life,
                 power, p2StateNo, pos x, pos y, p2BodyDist x, anim, ctrl,
                 numProj, facing, numExplod(7191), var(1), cond(moveHit,1,0),
                 cond(moveGuarded,1,0), (enemyNear, pos x), (enemyNear, pos y),
-                (enemyNear, power), (enemyNear, numProj), (enemyNear, facing)
+                (enemyNear, power), (enemyNear, numProj), (enemyNear, facing),
+                var(42), cond(stateType = S,1,0), cond(p2StateType = S || p2StateType = C,1,0),
+                cond(p2MoveType = A && inGuardDist,1,0), cond(p2StateType = C,1,0)
     }
 }
 """
