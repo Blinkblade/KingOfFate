@@ -2,6 +2,7 @@
 import math
 from pathlib import Path
 
+from archer_caladbolg import draw_sword
 from kofassets import sff, sffwrite
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,33 +102,6 @@ def compose(source, pose):
     return dict(group=GROUP, number=n, width=width, height=height,
                 axis_x=-left-waist_x, axis_y=-top-waist_y, pal_index=0,
                 format=0, payload=bytes(buf))
-
-
-def draw_sword(entry):
-    """Keep the hand and bow fixed. Unfold the exposed point as the string draws."""
-    n = entry["number"]
-    buf = bytearray(entry["payload"])
-    w = entry["width"]
-    ax = entry["axis_x"]
-    if n in range(7, 11):
-        old, new = [(193, 165), (218, 179), (244, 197), (243, 218)][n-7]
-        # Beyond the bow only the four dedicated blade colours move.
-        for row in range(0, len(buf), w):
-            start = row + ax + 136
-            end = row + ax + old + 1
-            strip = buf[start:end]
-            if not any(v in (45, 52, 53, 76) for v in strip):
-                continue
-            for i, v in enumerate(strip):
-                if v in (45, 52, 53, 76):
-                    buf[start+i] = 0
-            for i in range(new-135):
-                v = strip[round(i*(old-136)/(new-136))]
-                if v in (45, 52, 53, 76):
-                    buf[start+i] = v
-    # Cool steel on the lit face, keep the dark return and the open flutes.
-    entry["payload"] = bytes(buf).translate(bytes.maketrans(bytes([45,76]), bytes([76,13])))
-    entry.pop("link", None)
 
 
 def main():

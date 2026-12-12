@@ -74,6 +74,24 @@ class MotionTests(unittest.TestCase):
         for frame in ACTIONS.action(3005).elements:
             self.assertEqual(point(frame.group, frame.image), (frame.clsn1[0].right, 0))
 
+    def test_solid_spiral_blade(self):
+        # Compare the actual indexed pose to each RGBA projectile. The only
+        # permitted colour change on the blade is the travelling reflection.
+        pose = SPRITES.sprite(3000, 11)
+        held = SPRITES.rgba(pose)[0]
+        for frame in ACTIONS.action(3005).elements:
+            sp = SPRITES.sprite(frame.group, frame.image)
+            flight = SPRITES.rgba(sp)[0]
+            for x in range(12, 242):
+                for y in range(-6, 7):
+                    i = 4*((pose.axis_y-224+y)*pose.width + pose.axis_x+x)
+                    j = 4*((sp.axis_y+y)*sp.width + sp.axis_x+x-106)
+                    pixel = flight[j:j+4]
+                    if y == 0:
+                        self.assertEqual(pixel[3], 255, f"hole at x={x}")
+                    if pixel[3] == 255:
+                        self.assertIn(pixel, (held[i:i+4], bytes((236, 231, 210, 255))))
+
     def test_ubw_layers(self):
         self.assertEqual(STATES[3100].count("projectile{"), 10)
         for i in range(10):

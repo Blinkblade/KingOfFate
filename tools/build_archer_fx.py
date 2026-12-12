@@ -13,6 +13,7 @@ import time
 
 from PIL import Image, ImageDraw, ImageFilter
 from kofassets import sff
+from archer_caladbolg import model
 from archer_ubw import MODELS, sword
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,9 +209,8 @@ def ground(group, frame, count):
 
 
 def spiral(bank, frame):
-    """Lift the actual full-draw blade, aligning its point with Clsn1.right."""
+    """Reuse the full-draw model, aligning its point with Clsn1.right."""
     pose = bank.sprite(3000, 11)
-    data = bank._resolve_pixels(pose)[1]
     palette = bank.palettes[pose.pal_index].colours
     image = Image.new("RGBA", (416, 64))
     pen = ImageDraw.Draw(image)
@@ -220,16 +220,11 @@ def spiral(bank, frame):
             x = ox - 244 + i*44 - frame*8
             y = oy + side*(7 + i*3)
             pen.polygon([(x,y), (x+96,y-side*3), (x+56,y-side*3)], (*RED, 146))
-    for x in range(-75, 242):
-        # Continue the grip through the area occluded by the drawing hand.
-        u = -50 if -43 <= x <= 5 else x
-        for y in range(-8, 9):
-            v = data[(pose.axis_y-224+y)*pose.width + pose.axis_x+u]
-            if v in (52, 53, 76, 13):
-                rgb = palette[v][:3]
-                if v == 76 and abs(x-50-frame*57) < 10:
-                    rgb = LIGHT
-                image.putpixel((ox+x-106, oy+y), (*rgb, 255))
+    for x, y, ink, _ in model(11):
+        rgb = palette[ink][:3]
+        if ink in (13, 46) and abs(x-50-frame*57) < 10:
+            rgb = LIGHT
+        image.putpixel((ox+x-106, oy+y+224), (*rgb, 255))
     return image, (ox, oy)
 
 
