@@ -1,5 +1,5 @@
 # ============================================================================
-# KingOfFate — Test Fighter B（P4，Zoner）：CPU AI（AI.zss）
+# KingOfFate — Archer（Zoner）：CPU AI（AI.zss）
 #
 # ★★★ 两条必须记住的机制（P1 实验 E6 直接验证）★★★
 #
@@ -42,8 +42,8 @@
 #   ⑤c 跳劈下压    Power ≥ 600  + 近距离 + 对手站防 + 概率 → 1400（Overhead）
 #   ⑤d 终极技      Power ≥ 2000 + 中远距离 + 概率 → 3100
 #   ⑥ Projectile  远距离（≥ 95）+ 冷却结束 → 1000    ★ Zoner 主力手段
-#   ⑦ 长手牵制    中距离 55–140 → 210（判定到 x=105）★ 第二手段
-#   ⑧ 中距离普通技 35–75 → 240 / 230 / 440（按概率分摊）
+#   ⑦ 长手牵制    重斩可达或对方正冲入 → 210（外缘 84）★ 第二手段
+#   ⑧ 中距离普通技 35–57 → 240 / 230 / 440（按概率分摊）
 #   ⑨ 近身普通技   < 45 → 200 / 430（应急，不是主要输出）
 #   ⑩ 投技         贴身（< 12）+ 概率 → 800（把对手推开）
 #   ⑪ 后跳拉开     < 70 时概率后跳 → 公共状态 105  ★ Zoner 的"逃避"行为
@@ -68,9 +68,9 @@
 #
 # ★ 波段刻意错开，避免规则互相吞并：
 #     ⑥  ≥ 95         （远）
-#     ⑦  55–140       （中；与 ⑥ 有重叠，靠"⑥ 无冷却要求更宽"分层：
+#     ⑦  35–51，蹲姿至 57，迎击可提前       （中；与 ⑥ 有重叠，靠"⑥ 优先"分层：
 #                      ⑥ 先判 —— 但 ⑥ 有 var(1) = 0，冷却中就会落到 ⑦）
-#     ⑧  35–75
+#     ⑧  35–57
 #     ⑨  < 45
 #     ②③ 额外要求"对手在空中"，与地面规则不冲突
 #
@@ -111,8 +111,41 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     let grounded = p2StateType = S || p2StateType = C;   # 对手在地面
     let p2air = p2StateType = A;                          # 对手在空中
     let closeR = p2BodyDist x < 45;                       # 近距离
-    let midR = p2BodyDist x = [35, 75];                   # 中距离（牵制）
-    let longR = p2BodyDist x = [55, 140];                 # 长手距离
+    # Archer 镜像实测：S 的轴心外缘 84，扣自身身前宽度 33 后，
+    # 站姿身距约 51，蹲姿受击框前伸，可多够到约 6。不要把轴距当身距。
+    let gap = p2BodyDist x;
+    let reach = cond(p2StateType = C, 57, 51);
+
+
+    # 同时要求最近一步与三步均值支持接近。用对手位置，避免把自己的
+    # 前冲算成对手冲入。转身、镜头突变和开局未采满时不外推。
+    let target = pos x + facing * p2Dist x;
+    let laststep = (fvar(0) - $target) * facing;
+    let trend = (fvar(2) - $target) * facing / 3.0;
+    let speed = cond($laststep = [1, 12] && $trend = [1, 12], min($laststep, $trend), 0);
+    fvar(2) := fvar(1);
+    fvar(1) := fvar(0);
+    fvar(0) := $target;
+    let midR = $gap = [35, 57] && $laststep >= -1;
+    let intercept = $speed > 0 && $gap <= $reach + min(84, 11 * $speed);
+    if var(41) > 0 {
+        var(41) := var(41) - 1;
+    }
+    if stateNo = 210 && time = 18 && !moveContact {
+        var(41) := 45;
+    }
+    let longR = $gap >= 35 && ($intercept ||
+        ($gap <= $reach && $laststep >= -1 && var(41) = 0));
+
+    # 不让两个低气角色隔空互等。用已有的前冲补距，接近后停步。
+    # 目标主动冲入时守在原地迎击，射击与防御仍优先。
+    let approach = ctrl && stateType = S && $grounded && $gap > 57 &&
+        !$intercept && p2MoveType != A && ($gap < 60 || power < 300 || var(1) > 0);
+    if $approach {
+        var(40) := min(12, var(40) + 1);
+    } else {
+        var(40) := 0;
+    }
     let farR = p2BodyDist x >= 95;                        # 远距离（发波）
 
     # var(1) = 特殊技冷却（tick）。见 .const 的变量台账。
@@ -236,7 +269,7 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     }
 
     # ========================================================================
-    # ⑦ 长手牵制 —— State 210（判定到 x = 105）
+    # ⑦ 长手牵制 —— State 210（起手 10 tick，外缘 84）
     # 中距离的第二手段：把"想接近的对手"挡在外面。
     # ========================================================================
     if ctrl && stateType = S && $grounded && $longR && random <= 500 {
@@ -244,10 +277,18 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     }
 
     # ========================================================================
+    # 前冲只在上面的攻击均未选中时启动。状态 100 使用角色本身的速度。
+    # 到达近身后不续按前，公共状态自动回站，避免持续贴脸。
+    if $approach && var(40) >= 8 {
+        assertInput{flag: F}
+        if stateNo != 100 {
+            changeState{value: 100; ctrl: 1}
+        }
+    }
     # ⑧ 中距离普通技 —— 三条各自的概率闸门独立（避免互相吞掉）
     # ========================================================================
     # ⑧a 站立重脚 D（240）：伤害最高
-    if ctrl && stateType = S && $grounded && $midR && random <= 250 {
+    if ctrl && stateType = S && $grounded && $midR && $gap <= 44 && random <= 250 {
         changeState{value: 240}
     }
     # ⑧b 站立轻脚 B（230）：稍远、更快
@@ -255,7 +296,7 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
         changeState{value: 230}
     }
     # ⑧c 蹲重脚 D（440）：下段扫腿，逼对手换防
-    if ctrl && stateType = S && $grounded && $midR && random <= 180 {
+    if ctrl && stateType = S && $grounded && $midR && $gap <= 40 && random <= 180 {
         changeState{value: 440}
     }
 
@@ -287,7 +328,7 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     # 排在这里（普通技/投技之后）是因为"先反击、再脱离"比"只顾逃"更合理。
     # 公共状态 105 = 后跳（有确定的后向位移，实测有效）。
     # ========================================================================
-    if ctrl && stateType = S && stateNo != 105 && p2BodyDist x < 70 && random <= 400 {
+    if ctrl && stateType = S && stateNo != 105 && stateNo != 100 && !$approach && p2BodyDist x < 70 && random <= 400 {
         changeState{value: 105}
     }
 

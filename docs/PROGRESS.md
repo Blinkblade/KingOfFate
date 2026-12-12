@@ -1,6 +1,6 @@
 # KingOfFate — 当前进展总览
 
-> **2026-12-13 · A 已完成**　[精修计划书](P6.5-archer-polish-plan.md) · [公平性修复与实战回归](iterations/20261213-archer-power.md)。气量边界 72/72，左右各两场共 50 次气技无越界。下一批 B1 距离判断待开始。
+> **2026-12-13 · A、B1 已完成**　[精修计划书](P6.5-archer-polish-plan.md) · [气量边界 72/72](iterations/20261213-archer-power.md) · [B1 镜像对战与距离验证](iterations/20261213-archer-spacing.md)。远距重斩每分钟无接触 27.5 → 2.6，保留冲入截击。下一项 B2 资源选择。KFM 仅用于兼容性与历史问题复现。
 
 > [D 伪·螺旋剑银色锥刃与箭形对照](iterations/20261212-archer-silver.md)
 
