@@ -20,10 +20,19 @@
 | **airtool** | `python tools/airtool/airtool.py` | 这个 `.air` 有多少 Action、每个 Action 有几个元素、持续多少 tick、判定框在哪一帧生效？ |
 | **validate_character** | `python tools/character_validate/validate_character.py` | 这个角色目录完整吗？引用都对得上吗？能不能进 Runtime？ |
 | **asset_report** | `python tools/asset_report.py` | 上面那一整套跑一遍是什么结果？一条命令，输出一份带命令行的报告。 |
+| **sffpack**（P6 新增） | `python tools/sffpack/sffpack.py transcode` / `set-sprite` | 把一份源 SFF（v1 或 v2）转成目标角色编号体系的 SFF **v2**——写盘的唯一入口。`set-sprite` 是"只换几张图"：其余精灵逐字节原样带走（§10.2.1）。 |
+| **make_projectile_art**（2026-11-06 新增） | `python tools/make_projectile_art.py --out DIR [--size 48]` | 没有美术也要一颗**授权干净**的投射物：生成脉动光球 PNG，并直接给出 `.air` 该用的 `axis` 与 `Clsn`（§10.2.2）。 |
+| **frame_data**（2026-11-03 新增） | `python tools/frame_data.py <角色目录> [--check]` | 每招的起手/判定/收招多少 tick？**打中之后谁先能动**（`adv_hit`）？**被防之后谁先能动**（`adv_gr`）？判定框比画面短还是长？`--check` 会把负帧优势或"框短于刀锋"判成失败；击倒（`fall`/`Trip`）与击飞（`ground.velocity` y ≤ −3）招自动跳过帧优势检查，因为对手不回到中立。已接进 `scripts/test.ps1 -Suite frame`。 |
 
-三者共享一个只用标准库的小解析库 `tools/kofassets/`（见 §8）；`asset_report` 不加
+前三者共享一个只用标准库的小解析库 `tools/kofassets/`（见 §8）；`asset_report` 不加
 任何自己的逻辑，它只是按固定顺序调用上面三件 + `check_export`，把每步的命令行与
 输出写进一份报告——所以报告永远不可能和单件工具自己说的不一致。
+P6 起 `kofassets` 多了写半区：`sffwrite.py`（SFF v2 组装，供 sffpack 使用）。
+
+> **P6 变更**：SFF **v1** 从"拒绝"变为**可读**（PCX 精灵、链式子头部，与引擎逐字节
+> 对照 967 精灵 0 不一致，见 `docs/evidence/p6/sffv1_decoder_crosscheck.txt`）。
+> 原因是 Archer 素材包（kuri 的 emiya）是 SFF v1——这是合同允许的"当前素材所需的
+> 最小支持方案"。写入侧只新增了 v2 组装器，**没有**做通用编辑器。
 
 ---
 
@@ -322,9 +331,9 @@ engine/ikemen-go/src/anim.go    ReadAnimFrame / ReadAnimation / ReadAction
 
 | 项 | 支持 |
 | --- | --- |
-| **SFF** | v2（本仓库四个容器都是 `2.0.1.0`）。v2.0.0.0 的调色板 alpha 规则也已按引擎实现。 |
-| **SFF 精灵格式** | `2` RLE8、`3` RLE5、`4` LZ5、`10` PNG(索引)、`11/12` PNG(RGBA)、`0` raw + 深度 8 |
-| **调色板** | v2 调色板表、链接调色板、重复键；每色 RGBA；index 0 的 alpha 来自文件（不强制透明），若 index 0 不透明会给出警告 |
+| **SFF** | **v2**（读 + 写）；**v1**（只读，P6 新增：PCX 精灵、链式子头部、legacy/0x0C/ps 三条调色板路径）。v2.0.0.0 的调色板 alpha 规则也已按引擎实现。 |
+| **SFF 精灵格式** | 读：`1` PCX(v1)、`2` RLE8、`3` RLE5、`4` LZ5、`10` PNG(索引)、`11/12` PNG(RGBA)、`0` raw + 深度 8。写：`0` raw 深度 8、`12` PNG RGBA。 |
+| **调色板** | v2 调色板表、链接调色板、重复键；每色 RGBA；index 0 的 alpha 来自文件（不强制透明），若 index 0 不透明会给出警告；v1 调色板（768 字节 RGB，index 0 透明） |
 | **AIR** | Action、元素、时间、`-1`、flip、blend、scale、angle、`loopstart`、`copy action`、`interpolate *`、`Clsn1/2`、`Clsn1/2Default` |
 | **图像输出** | PNG（8-bit RGBA，无隔行，filter 0） |
 | **角色** | `.def` + `[Files]` 路径解析（含引擎 `data/` 回退） |
@@ -332,13 +341,11 @@ engine/ikemen-go/src/anim.go    ReadAnimFrame / ReadAnimation / ReadAction
 **明确不支持**（遇到时报 `4`，不猜、不误解析）：
 
 ```text
-SFF v1                                    ← 引擎能加载，但 P5 工具不支持（如实报错）
 raw 真彩 SFFv2 精灵（format 0 depth 24/32） ← 字节序无法从本项目数据验证，宁可不做
 隔行（interlaced）PNG
-SFF 写回 / 替换精灵 / 新增精灵 / 重建 SFF
 AIR 编辑 / 自动修复
-SND（导出或检查）
-调色板编辑 / ACT 文件
+SND 写出（读取/导出已支持，见下）
+调色板编辑（ACT 只读导入已支持，见 §10.2）
 精灵表自动切割
 GUI / 数据库
 AI 生成精灵
@@ -426,6 +433,123 @@ pwsh -File scripts\test.ps1 -Suite tools
 
 ---
 
+## 10.2 sffpack —— 写出 SFF v2（P6）
+
+```powershell
+# 忠实格式转换（不改编号），用于先证明链路
+python tools\sffpack\sffpack.py transcode <in.sff> --out <out.sff> [--report FILE]
+
+# 按映射表重编号（asset_map 阶段使用）
+python tools\sffpack\sffpack.py transcode <in.sff> --out <out.sff> --remap map.csv
+```
+
+`--remap` 的 CSV 每行一个输出精灵：`target_group,target_image,source_group,source_image[,axis_x,axis_y]`。
+同一源精灵可映射到多个不同目标编号；输出会按实际像素与所选色板回读验证。保留独立色板的导入可独立编码精灵。
+
+2026-10-21：映射表允许增加命名列 `palette_index`。留空沿用 `--force-palette` / 默认策略；填 `source` 保留该精灵自己的源色板，填非负整数则指定源色板。用于同一角色中「人物强制正确配色、特效保留原色」。重复的目标精灵键会报错，避免引擎静默忽略后面的精灵。
+
+`--selection-palette FILE.act` 可重复使用：在基础人物色板之后预留选人配色，特效色板排在这些槽位之后。仅接受 768 字节的 MUGEN ACT 导入（按引擎的逆序规则读取）；不提供色板编辑。Archer 的完整构建入口为 `scripts/build_archer_art.ps1`，映射及配色说明见 [`art-pass.md`](../design/characters/archer/art-pass.md)。
+
+纪律：写盘后**立即回读**，逐精灵比对"解码索引 + 调色板映射 RGBA"（与源逐字节一致才
+返回 0）；引擎实载用 `tests/p3/run_match_watch.ps1` 做冒烟（判据 = `crashlogs: 0 new`）。
+
+### 10.2.1 set-sprite —— 只换几张图，其余逐字节原样带走（2026-11-06）
+
+`transcode` 会把**每一个**精灵重新编码成 raw 深度 8。当目标只是"给角色补几个新精灵"
+（典型场景：给投射物换上自己画的火球）时，那等于把整个容器重写一遍 —— 没必要，也有风险
+（lz5 的压缩率、原色板槽位都会变）。`set-sprite` 是这条路：
+
+```powershell
+python tools\sffpack\sffpack.py set-sprite <in.sff> --out <out.sff> `
+    --sprite 1900,0=orb_00.png --sprite 1900,1=orb_01.png `
+    --axis   1900,0=24,24      --axis   1900,1=24,24
+```
+
+- **未点名的精灵按原始字节复制**（lz5 / PNG8 / raw 一律不管，连 4 字节长度前缀都不碰），
+  色板原样保留 ⇒ 唯一的变化就是命令行点名的那几个键。
+- 点名一个**不存在的键就追加**，这是"占位素材时代没画过的东西"进入容器的正规路径。
+- 新精灵写成 **format 12（PNG RGBA，depth 32）**，`--axis` 省略时取替换前那个精灵的轴
+  （新键则取 PNG 中心）。
+- **验证是逐字节的**：写盘后重新读取，把每个未触碰精灵的"存储字节 + 宽高 + 轴 +
+  格式/深度/pal_index + link 状态"与源容器比对，有任何一处不同就返回 1 而不是悄悄发布。
+  ★ 这一步不能用"解码后的像素"比对：PNG8 精灵自带 PLTE，它的 `pal_index` 字段指向容器
+  里并不存在的色板槽，用像素比对会**误报**（这是写这套验证时实际踩到的坑）。
+
+相关的两个引擎细节（写进 `sffwrite.build_sff_v2`）：
+
+| 项 | 事实 |
+| --- | --- |
+| `flags` 位 0 | 决定 `data_at` 的基准是 **tofs** 还是 **lofs**（`sff.py:774`，移植自 `image.go`）。写出器恒发 lofs 相对偏移，所以复制源精灵时必须把这一位**清掉**，否则偏移会被二次加上 |
+| `lofs` | 本写出器取 `64 + 16 × 色板数`（色板头之后、色板数据之前）。与 Archer 的容器同构；`sffctl inspect` 会把它打出来，便于一眼看出容器是不是本工具写的 |
+
+### 10.2.2 make_projectile_art —— 生成投射物光球（2026-11-06）
+
+```powershell
+python tools\make_projectile_art.py --out .tmp\orb [--size 48] [--frames 4] [--prefix orb]
+```
+
+纯标准库，输出 `orb_00.png … orb_NN.png`，轴心在画面中心，并打印可直接抄进 `.air` 的
+两行（`axis:` 与 `Clsn:` 建议值）。用途：占位角色需要一颗**不涉及第三方授权**的投射物。
+
+★ 换尺寸之后必须重算发射点 —— 判定框是"画面 ±2"，而角色能不能**跳过**这发弹只取决于
+**画面顶**（= `-offset_y` + 素材轴上方的像素高），与框是否对齐画面**无关**：
+
+```text
+apex = jump.neu y² / (2 × yaccel)          # 本角色 8.4² / (2 × 0.44) = 80.2 px
+跳得过去 ⇔ 画面顶 ≤ apex - 12
+```
+
+来源：`game/chars/test_fighter_b/README.md` §11.3 / §11.7（那里记了一次算错顶端的返工）。
+
+### 10.2.4 recolor_effects —— 特效统一到角色主题色（2026-12-06）
+
+```powershell
+python tools\recolor_effects.py [--dry-run]
+```
+
+把 Archer 的特效组 `7190~7280`（87 个精灵）做**纯色相变换**——形状、alpha、
+亮度层次全部保留——并写成 PNG RGBA（format 12），从此不依赖色板槽。
+源包特效是蓝紫 / 亮青 / 粉，与红衣角色冲突；现在统一成 **绯红 / 金 / 暖白**。
+
+- 写回走 `set-sprite`：未触碰的 466 个精灵**逐字节一致**，总数不变。
+- ★ **`transcode` 会从源包重建整个容器、改色会被冲掉**，
+  所以 `scripts/build_archer_art.ps1` 末尾已经接上这一步。
+- 刀光档（7200/7220）只乘亮度系数不够：原深蓝紫 V 值很低，转红后发闷。
+  要用"亮度下限" `V' = 0.60 + 0.40×V` 加饱和度下限 0.70 才是鲜绯红。
+- 主题色在脚本的 `PLAN` 表里，改 hue/饱和/亮度即可换风格。
+
+### 10.2.3 从原始导入包扩招（2026-11-09）
+
+**成品 SFF 里"没有没用过的精灵"≠ 没有新动作。** Archer 的成品容器
+`game/chars/archer/archer.sff` 只有 470 个精灵、其中仅 4 个未被 AIR 引用；
+但导入源 `assets/imports/archer_hires/Nameless_Archer/Archer.sff` 有
+**1805 精灵 / 187 组 / 423 个动作**，源 AIR 里约 **306 个动作的精灵组从未被映射**。
+要加新动作时，第一步永远是查源包，而不是找外部素材或重绘。
+
+正规流程（可复现、进版本控制）：
+
+```powershell
+# 1) 在 design/characters/archer/asset_map.csv 追加 6 行/招
+#    target_group,target_image,source_group,source_image,action,notes,palette_index
+#    2600,0,205,0,,→+A 冲斩 frame 0,
+#    ...
+# 2) 重建（--force-palette 0 是必须的：源 SFF v1 每张精灵自带调色板，
+#    其中一批指向纯绿/品红的调试色板）
+pwsh -File scripts\build_archer_art.ps1
+# 3) 在 .air 里让新 Action 引用目标组；按可见像素 reach 重算 Clsn1
+python tools\frame_data.py game\chars\archer
+```
+
+挑动作前先导出拼图看姿势：源包里大量 Action 是盾牌、爆裂特效、黑洞、
+投射物或调试色噪点，不是人物动作。`説明書.txt`（cp932 编码）和 `.cmd` 的
+`F_a` / `F_b` / `dash slash *` 命令可以反查招式语义。
+
+★ 源包动作是作者的**完整连击**，不是「起手/判定/收招」三段式，帧 3 常常是
+回收姿势。必须逐帧量可见像素相对轴心的最右延伸，把 reach 最大的帧重排到
+判定元素，否则会出现「判定框和刀不在同一帧」。
+
+---
+
 ## 11. 做过的决定（以及为什么）
 
 1. **不复用引擎的 Go 解析器。** 引擎的 SFF/AIR 解析器都在 `package main` 里，主仓无法
@@ -434,8 +558,12 @@ pwsh -File scripts\test.ps1 -Suite tools
    模块 docstring 里，用解析算法的忠实移植代替代码复用。
 2. **纯标准库，不引入 Pillow。** PNG 只需要 zlib：写用 filter 0，读覆盖到索引图和 RGBA
    图。这样工具不会因为缺依赖而让 `scripts/test.ps1` 失效。
-3. **不做 SFF 写回。** P6 是否需要写回必须等正式素材流程确定，提前做 writer 是纯负债。
-   （例外：`tests/fixtures/make_fixtures.py` 会生成极小 SFF，那是**测试夹具**，
+3. ~~**不做 SFF 写回。**~~ **（P6 修订）** P6 的素材流程确定为"SFF v1 源包 → 重映射 →
+   SFF v2"，写回因此从"提前做的负债"变成"现在就需要"：新增 `kofassets/sffwrite.py`
+   与 `tools/sffpack/sffpack.py`（transcode），只支持两种精灵编码（raw 深度 8、
+   PNG RGBA），不做通用编辑器。验证纪律与读取侧相同：写盘后立即回读并逐像素比对
+   （967/967 0 不一致），并经引擎实载（`crashlogs: 0 new`）。
+   （例外维持不变：`tests/fixtures/make_fixtures.py` 生成极小 SFF 是**测试夹具**，
    目的是让"解码结果等于已知像素"成为可断言的事实，不是产品能力。）
 4. **删掉了"角色应该有这些动画"的规则。** 第一版硬编码了一张期望动画清单，跑
    `_template` 直接报错——但模板**本来**就故意不实现蹲姿（P2 范围声明）。
@@ -452,10 +580,17 @@ pwsh -File scripts\test.ps1 -Suite tools
 
 ## 12. 已知限制
 
-- 不支持 SFF v1（仓库里的 `p1_kfm_zss_lab/intro.sff`、`ending.sff` 是 v1；角色本体
-  用的四个容器都是 v2）。
+- ~~不支持 SFF v1~~ **（P6 已支持只读）**：仓库里的 `p1_kfm_zss_lab/intro.sff`、
+  `ending.sff` 与 Archer 素材包 `emiya.sff` 都是 v1，现在都能 inspect/export。
 - 不支持 raw 真彩精灵（format 0 / depth 24、32）。本仓库没有任何素材用它。
-- 没有 SND、没有写回、没有 GUI、没有调色板编辑 —— 都是刻意不做（§9）。
+- 写入侧只有 `sffpack transcode`（raw 深度 8 / PNG RGBA 两种编码），没有 LZ5/RLE
+  编码器（转码产物比 PCX 源大约 3 倍，21.5 MB vs 6.8 MB——可接受，暂不值得为体积
+  写 LZ5 编码器）。
+- ~~没有 SND~~ **（P6 已支持只读 inspect / export）**：`tools/sndctl` +
+  `tools/kofassets/snd.py`，移植自引擎 `sound.go:LoadSndFiltered/readSound`。
+  每个条目就是一段标准 WAV，所以采样率/时长可以直接从 `fmt `/`data` 块读出来，
+  不需要解码音频。**没有写出**：换音效的方案是保留源音效库、只改脚本里的编号引用。
+- 没有 AIR 编辑、没有 GUI、没有调色板编辑 —— 都是刻意不做（§9）。
 - **"逐帧 `Clsn` 只作用于一个元素"这条结论的来源是**：引擎源码
   （`anim.go:311-364`、`char.go:10209-10233`）+ P4 在 Runtime 上对 `Clsn1` 的 A/B 实测。
   对 `Clsn2` 没有单独做过 Runtime 实测；它走的是同一段解析代码，所以按同一结论处理。

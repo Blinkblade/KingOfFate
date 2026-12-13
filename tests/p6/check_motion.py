@@ -1,0 +1,171 @@
+"""Regression checks for Archer's animation timing. Run from the repository root."""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from kofassets import air, sff
+
+BASE = ROOT / "game/chars/archer/archer"
+ACTIONS = air.Air.load(str(BASE.with_suffix(".air")))
+SPRITES = sff.Sff.load(str(BASE.with_suffix(".sff")))
+ZSS = re.sub(r"#.*", "", BASE.with_suffix(".zss").read_text("utf8"))
+PARTS = re.split(r"(?mi)^\[statedef\s+(-?\d+)[;\]]", ZSS)
+STATES = dict(zip(map(int, PARTS[1::2]), PARTS[2::2]))
+
+
+class MotionTests(unittest.TestCase):
+    def test_projectile_animation_keeps_collision(self):
+        projectiles = {int(n) for n in re.findall(r"\bprojanim:\s*(\d+)", ZSS)}
+        self.assertIn(3006, projectiles)
+        projectiles.remove(3006)  # Impact phase tested separately below.
+        self.assertEqual(projectiles, {1005, 1155, 1205, 2700, 3005, *range(3105, 3115)})
+        for action in projectiles:
+            with self.subTest(action=action):
+                frames = ACTIONS.action(action).elements
+                if action >= 3105:
+                    self.assertEqual([(f.group, f.image, f.time) for f in frames],
+                                     [(3120, action - 3105, 4)])
+                else:
+                    self.assertEqual(len({(f.group, f.image) for f in frames}), 3)
+                for name in ("clsn1", "clsn2"):
+                    boxes = [getattr(f, name) for f in frames]
+                    self.assertTrue(all(boxes))
+                    self.assertEqual(len({tuple(tuple(b.to_list()) for b in rects)
+                                          for rects in boxes}), 1)
+                for f in frames:
+                    self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+
+    def test_spiral_release_and_blast(self):
+        state = STATES[3000]
+        self.assertEqual(state.count("projectile{"), 1)
+        self.assertIn("projhits: 3;", state)
+        self.assertIn("if animElem = 13 && var(10) = 0", state)
+        frames = ACTIONS.action(3000).elements
+        self.assertEqual(sum(f.time for f in frames[:12]), 24)
+        self.assertEqual(frames[12].image, 12)
+        self.assertEqual(sum(f.time for f in frames), 40)
+        blast = ACTIONS.action(3006).elements
+        self.assertEqual([(f.image,f.time) for f in blast if f.clsn1], [(2,1),(6,1)])
+        self.assertFalse(any(f.clsn1 for f in ACTIONS.action(3007).elements))
+        for f in blast:
+            self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+            for rect in f.clsn1:
+                self.assertEqual(rect.left+rect.right, 2*f.x)
+
+    def test_draw_to_flight_alignment(self):
+        # Measure the outermost opaque point beyond the bow, in sprite pixels.
+        def point(group, number):
+            sp = SPRITES.sprite(group, number)
+            if group == 3000:  # Exclude the raised bow at the right of pose 7.
+                alpha = [v in (52, 53, 76) for v in SPRITES._resolve_pixels(sp)[1]]
+            else:
+                alpha = SPRITES.rgba(sp)[0][3::4]
+            return max((i % sp.width - sp.axis_x, i // sp.width - sp.axis_y)
+                       for i, a in enumerate(alpha) if a)
+
+        tips = [point(3000, n) for n in range(7, 12)]
+        self.assertEqual([x for x, y in tips], [165, 179, 197, 218, 241])
+        release_y = round(tips[-1][1] * .48)
+        self.assertIn(f"offset: 70, {release_y};", STATES[3000])
+        self.assertIn(f"pos: 54, {release_y};", STATES[3000])
+        for frame in ACTIONS.action(3005).elements:
+            self.assertEqual(point(frame.group, frame.image), (frame.clsn1[0].right, 0))
+
+    def test_solid_spiral_blade(self):
+        # Compare the actual indexed pose to each RGBA projectile. The only
+        # permitted colour change on the blade is the travelling reflection.
+        pose = SPRITES.sprite(3000, 11)
+        held = SPRITES.rgba(pose)[0]
+        for frame in ACTIONS.action(3005).elements:
+            sp = SPRITES.sprite(frame.group, frame.image)
+            flight = SPRITES.rgba(sp)[0]
+            for x in range(12, 242):
+                for y in range(-6, 7):
+                    i = 4*((pose.axis_y-224+y)*pose.width + pose.axis_x+x)
+                    j = 4*((sp.axis_y+y)*sp.width + sp.axis_x+x-106)
+                    pixel = flight[j:j+4]
+                    if y == 0:
+                        self.assertEqual(pixel[3], 255, f"hole at x={x}")
+                    if pixel[3] == 255:
+                        self.assertIn(pixel, (held[i:i+4], bytes((236, 231, 210, 255))))
+
+    def test_ubw_layers(self):
+        self.assertEqual(STATES[3100].count("projectile{"), 10)
+        for i in range(10):
+            self.assertEqual(SPRITES.sprite(3105, i).format, 0)
+            sprite = SPRITES.sprite(3120, i)
+            self.assertGreaterEqual(sprite.height, 160)
+            self.assertLessEqual(abs(sprite.height - sprite.axis_y -
+                                     ACTIONS.action(3105+i).elements[0].clsn1[0].bottom), 3)
+        for i in range(8):
+            frames = ACTIONS.action(7320+i).elements
+            self.assertEqual({(f.group, f.image) for f in frames}, {(3120, 10+i)})
+            self.assertFalse(any(f.clsn1 or f.clsn2 for f in frames))
+            self.assertEqual(sum(f.time for f in frames), 33)
+            self.assertEqual([f.y for f in frames[:19]], list(range(-648, 1, 36)))
+            self.assertTrue(all(f.y == 0 for f in frames[18:]))
+
+    def test_light_follow_through(self):
+        # Preserve startup, active ticks and total length while holding the
+        # extended pose into recovery without giving it another hitbox.
+        for n, start, total, pose, hold in [(230, 8, 20, 6, 3), (400, 6, 21, 4, 5),
+                                            (430, 8, 22, 5, 3), (600, 8, 23, 3, 4),
+                                            (630, 6, 20, 4, 4)]:
+            with self.subTest(state=n):
+                ticks = [f for f in ACTIONS.action(n).elements for _ in range(f.time)]
+                self.assertEqual(len(ticks), total)
+                self.assertEqual([i for i, f in enumerate(ticks) if f.clsn1],
+                                 list(range(start, start + 3)))
+                end = start + 3
+                self.assertEqual([(f.group, f.image) for f in ticks[end-1:end+hold]],
+                                 [(n, pose)] * (hold + 1))
+
+    def test_unique_states(self):
+        self.assertEqual(len(STATES), len(PARTS[1::2]))
+
+    def test_melee_timing(self):
+        for n in [200, 210, 230, 240, 400, 410, 430, 440, 600, 610, 630, 640,
+                  250, 251, 252, 253, 260, 261, 262, 263, 264, 266, 267]:
+            with self.subTest(state=n):
+                self.assertRegex(STATES[n], rf"\banim:\s*{n};")
+                frames = ACTIONS.action(n).elements
+                first = next(i for i, f in enumerate(frames, 1) if f.clsn1)
+                for event in ("explod", "hitDef"):
+                    trigger = re.search(
+                        rf"if animElem = (\d+) \{{[^{{}}]*\b{event}\{{", STATES[n])
+                    self.assertIsNotNone(trigger, event)
+                    self.assertEqual(int(trigger[1]), first, event)
+
+    def test_air_heavy_uses_body_sprites(self):
+        frames = ACTIONS.action(640).elements
+        self.assertTrue(all(SPRITES.sprite(f.group, f.image).height >= 150 for f in frames))
+        self.assertIn((640, 6), [(f.group, f.image) for f in frames if f.clsn1])
+
+    def test_bow_release(self):
+        for n, tick in [(265, 22), (1000, 3), (1150, 10)]:
+            with self.subTest(state=n):
+                frames = ACTIONS.action(n).elements
+                trigger = re.search(r"if animElem = (\d+)[^{]*\{[^{}]*projectile\{", STATES[n])
+                index = int(trigger[1]) - 1
+                self.assertEqual(sum(f.time for f in frames[:index]), tick)
+                self.assertEqual(frames[index].image, 9)
+        self.assertNotIn("angledraw", STATES[265].lower())
+        draw = [f for f in ACTIONS.action(265).elements if f.group == 2690]
+        self.assertEqual([f.image for f in draw], list(range(3, 12)))
+        for frame in draw:
+            sprite = SPRITES.sprite(frame.group, frame.image)
+            self.assertEqual((sprite.format, sprite.pal_index), (0, 0))
+            self.assertLess(sprite.height, sprite.axis_y, "boots must clear the AIR axis")
+
+    def test_dodge_window(self):
+        for n in (110, 115, 117):
+            frames = ACTIONS.action(n).elements
+            self.assertEqual([bool(f.clsn2) for f in frames for _ in range(f.time)],
+                             [False] * 12 + [True] * 8, n)
+
+
+if __name__ == "__main__":
+    unittest.main()
