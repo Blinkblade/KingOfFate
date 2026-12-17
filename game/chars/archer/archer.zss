@@ -1741,7 +1741,7 @@ anim: 810;
 poweradd: 0;
 sprpriority: 1;]
 
-if time = 0 {
+if time = 0 && !aiLevelF {
     var(2) := command = "holdfwd";
 }
 

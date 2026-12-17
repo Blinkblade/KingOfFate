@@ -25,16 +25,18 @@ ignoreHitPause if roundState = 2 {
         }
     }
     if playerNo = 1 {
+        assertSpecial{flag: nocrouch}
+        ctrlSet{value: 0}
 """ + TRACE
     for i, value in enumerate(VALUES):
         t = 168 + i*62
         probe += f"""
-        if gameTime = {t} {{
+        if gameTime = [{t-5},{t}] {{
             posSet{{x: -20; y: 0}}
             velSet{{x: 0; y: 0}}
             powerSet{{value: {value}}}
             var(1) := 0;
-            changeState{{value: 0; ctrl: 1}}
+            changeState{{value: 0; ctrl: gameTime = {t}}}
         }}
 """
     run(probe + "    }\n}\n", LOG, ai=8)
@@ -120,10 +122,10 @@ def ground_ai():
     ai = (BASE.parent / "AI.zss").read_text("utf8")
     # One decision per case. Lock the dice for that decision only. var(56)
     # names the desired random branch, not the actual state to enter.
-    pattern = (r"random <= [0-9]+(?= \{\s*(?:var\(42\) := \d+;\s*)?"
+    pattern = (r"random <= [0-9]+(?= \{\s*(?:var\(4[23]\) := \d+;\s*)?"
                r"var\(1\) := [0-9]+;\s*changeState\{value: (\d+))")
     fixture, count = re.subn(pattern, r"var(56) = \1", ai)
-    if count != 7 or "changeState{value: 1200}" in ai:
+    if count != 9 or "var(56) = 1200" not in fixture:
         raise AssertionError("Review the CPU entry points and probability fixtures")
     log = LOG.with_name("ground_ai.csv")
     probe = """[StateDef -2]
@@ -136,8 +138,8 @@ ignoreHitPause if roundState = 2 {
 """ + TRACE
     cases = []
     for state, _, cost, gain in MOVES:
-        if state in (1100,1200):
-            continue  # Airborne target tested separately. No CPU route for 1200.
+        if state == 1100:
+            continue  # Airborne target tested separately.
         gate = cost
         amounts = [cost-1,cost,cost+1]
         if state == 3000:
@@ -145,13 +147,14 @@ ignoreHitPause if roundState = 2 {
         for amount in amounts:
             if amount > 2000:
                 continue
-            t = 158 + len(cases)*15
+            t = 158 + len(cases)*14
             cases.append((t,state,amount,gate,cost,gain))
-            gap = 55 if state == 1400 else 110
+            gap = {1400:55,1200:40}.get(state,110)
             probe += f"""
         if gameTime = [{t},{t+5}] {{
             var(56) := {state};
             var(42) := 0;
+            var(43) := 0;
             posSet{{x: {12-gap}; y: 0}}
             velSet{{x: 0; y: 0}}
             powerSet{{value: {amount}}}

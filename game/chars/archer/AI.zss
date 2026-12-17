@@ -35,16 +35,16 @@
 #
 #   ① 防御        对手正在攻击且在防御距离内 → 公共状态 120
 #   ② 对空必杀    对手在空中 + 预计进入升斩范围 + 400 气 + 冷却结束 → 1100
-#   ③ 对空 Normal 对手在空中 + 很近 → 410（蹲重拳，快但够不到高）
+#   ③ 免费对空    对手在空中 + 近身跳入 → 200（站 A）
 #   ④ 满气优先考虑 3100；其次 Power ≥ 800 + 远距离 + 冷却 + 概率 → 3000
 #   ⑤ 斜下射箭     Power ≥ 300  + 中远距离 + 冷却 + 概率 → 1150
 #   ⑤b 突进斩      Power ≥ 600  + 中距离 + 冷却 + 概率 → 1300（主动制造局面）
 #   ⑤c 跳劈下压    Power ≥ 600  + 近距离 + 对手站防 + 概率 → 1400（Overhead）
 #   ⑥ Projectile  远距离（≥ 95）+ 冷却结束 → 1000    ★ Zoner 主力手段
 #   ⑦ 长手牵制    重斩可达或对方正冲入 → 210（外缘 84）★ 第二手段
-#   ⑧ 中距离普通技 35–57 → 240 / 230 / 440（按概率分摊）
+#   ⑧ 有空间可用 1200 或 265 后撤。站 X 在近身也可起手。
 #   ⑨ 近身普通技   < 45 → 200 / 430（应急，不是主要输出）
-#   ⑩ 投技         贴身（< 12）+ 概率 → 800（把对手推开）
+#   ⑩ 贴身投先于普通技判断。首段接触并结束停顿时才考虑同键二段。
 #   ⑪ 后跳拉开     < 70 时概率后跳 → 公共状态 105  ★ Zoner 的"逃避"行为
 #
 #   ★ 本角色**故意没有**"走路兜底"规则（Fighter A 有 ⑧"走向对手"）。
@@ -141,7 +141,15 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
         var(42) := var(42) - 1;
     }
     let saving = var(42) > 0 && life * 4 > lifeMax && p2Life * 5 > (enemyNear, lifeMax);
-    let ready = power >= 800 && $gap = [100, 320] && !$intercept;
+    let shotSafe = !$intercept && p2MoveType != A && (enemyNear, numProj) = 0;
+    let ready = power >= 800 && $gap = [100, 320] && $shotSafe;
+    let room = backEdgeBodyDist;
+    let corner = $room < 30;
+    if var(43) > 0 {
+        var(43) := var(43) - 1;
+    }
+    let retreat = ctrl && stateType = S && $grounded && $room >= 78 &&
+        var(43) = 0 && p2MoveType != H && $laststep >= -1;
 
     # 不让两个低气角色隔空互等。用已有的前冲补距，接近后停步。
     # 目标主动冲入时守在原地迎击，射击与防御仍优先。
@@ -159,6 +167,23 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     # 没有它，AI 会在冷却结束前每 tick 都试图出必杀技。
     if var(1) > 0 {
         var(1) := var(1) - 1;
+    }
+
+    # T1：遵守 CanTap 的取消窗口。只在首段接触后的第一个非停顿 tick 判断。
+    if moveType = A && stateType = S && !ctrl && moveContact = 1 && hitPauseTime = 0 &&
+        var(3) = [1, 2] && var(4) = 1 && var(0) = 0 && time <= 18 &&
+        (moveHit || moveGuarded) && random < cond(moveHit, 680, 280) {
+        if stateNo = 200 && $gap <= 32 { changeState{value: 250} }
+        if stateNo = 210 && $gap <= 24 { changeState{value: 251} }
+        if stateNo = 230 && $gap <= 28 { changeState{value: 252} }
+        if stateNo = 240 && $gap <= 24 { changeState{value: 253} }
+    }
+
+    # 贴墙时给有收招风险的下闪一次机会，未选择时沿用防御分支。
+    if ctrl && stateType != A && $corner && $grounded && var(1) = 0 &&
+        p2MoveType = A && inGuardDist && $gap < 45 && random <= 130 {
+        var(1) := 150;
+        changeState{value: 117}
     }
 
     # ========================================================================
@@ -183,34 +208,51 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     }
 
     # ========================================================================
-    # ③ 对空 Normal —— State 410「蹲重拳」（判定到 y = -112）
-    # 升斩不可用时仍可免费应对近身跳入。
+    # ③ 站 A 的攻击框覆盖身前上方。蹲 S 的判定贴地，无法拦住跳入。
     # ========================================================================
-    if ctrl && stateType != A && $p2air && p2BodyDist x < 45 && random <= 600 {
-        changeState{value: 410}
+    if ctrl && stateType = S && $p2air && $laststep >= -1 && $gap >= 0 &&
+        $gap <= 36 + 4 * $speed && random <= 600 {
+        changeState{value: 200}
     }
 
     # ========================================================================
     # ⑥ 闪身（A+Z 同时按）—— ★ 破解弓箭压制
     #   总纲 §3.2：闪身属于「空间与惩罚层」，是唯一能穿过高速/高位投射物靠近的手段。
     #   没有它，被射箭方压着打就只能一直防 —— 射箭方 camping 无解。
-    #   触发条件：对手在远距离（有投射物威胁）时，以低概率闪身接近，
-    #             或者被逼到角落时后撤闪。
+    #   高气时只在远处有飞行物时前闪。后撤闪需要身后有空间。
     # ========================================================================
-    if ctrl && stateType != A && var(1) = 0 && p2BodyDist x > 120 && random <= 90 {
+    # 背靠墙时后投换边，前投身距 <3，后投 <5。
+    if ctrl && stateType = S && $grounded && p2MoveType != H && $gap >= 0 && $gap < 5 &&
+        random < cond($corner, 520, 270) {
+        # 用 cond 显式写 0/1，避免复合布尔赋值在换方向时保留上一投的值。
+        var(2) := cond($corner || $gap >= 3, 0, 1);
+        changeState{value: 800}
+    }
+
+    if ctrl && stateType != A && var(1) = 0 && $gap > 120 &&
+        (power < 800 || (enemyNear, numProj) > 0) && random <= 90 {
         var(1) := 150;
         changeState{value: 110}
     }
 
-    if ctrl && stateType = S && var(1) = 0 && p2BodyDist x < 40 && random <= 70 {
+    if ctrl && stateType = S && var(1) = 0 && $room >= 110 && $gap < 40 && random <= 70 {
         var(1) := 150;
         changeState{value: 115}
+    }
+
+    # 留气期间只在对方持续逼近且尚未攒到 600 时允许投剑解围。
+    let pressed = $speed >= 2 && power < 600;
+    if $retreat && (!$saving || $pressed) && var(1) = 0 && power = [400, 799] &&
+        $gap = [12, 58] && random <= 260 {
+        var(43) := 180;
+        var(1) := 150;
+        changeState{value: 1200}
     }
 
     # ========================================================================
     # ④ 满槽先判断剑雨，避免被同距离的 D、斜射、突进斩提前花掉。
     if ctrl && stateType = S && $grounded && var(1) = 0 &&
-        power >= 2000 && $gap = [90, 320] && !$intercept && random <= 400 {
+        power >= 2000 && $gap = [90, 320] && $shotSafe && random <= 400 {
         var(42) := 0;
         var(1) := 240;
         changeState{value: 3100}
@@ -282,6 +324,12 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
         changeState{value: 210}
     }
 
+    # 后跳箭不占用气技冷却，与投剑共用退避间隔。
+    if $retreat && !$intercept && $gap = [12, 55] && random <= 155 {
+        var(43) := 180;
+        changeState{value: 265}
+    }
+
     # ========================================================================
     # 前冲只在上面的攻击均未选中时启动。状态 100 使用角色本身的速度。
     # 到达近身后不续按前，公共状态自动回站，避免持续贴脸。
@@ -294,7 +342,8 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     # ⑧ 中距离普通技 —— 三条各自的概率闸门独立（避免互相吞掉）
     # ========================================================================
     # ⑧a 站立重脚 D（240）：伤害最高
-    if ctrl && stateType = S && $grounded && $midR && $gap <= 44 && random <= 250 {
+    if ctrl && stateType = S && $grounded && $laststep >= -1 &&
+        ($gap = [12, 24] || $gap = [35, 44]) && random <= 250 {
         changeState{value: 240}
     }
     # ⑧b 站立轻脚 B（230）：稍远、更快
@@ -319,22 +368,13 @@ ignoreHitPause if aiLevelF && roundState = 2 && !standby {
     }
 
     # ========================================================================
-    # ⑩ 投技 —— 贴身时使用。
-    # 对 Zoner 而言它的意义是"把贴住的对手推开"，所以排在普通技之后、
-    # 后跳之前。概率带 aiLevelF，保证低难度 AI 确实更少用。
-    # ========================================================================
-    if ctrl && stateType = S && $grounded && p2MoveType != H &&
-        p2BodyDist x < 12 && random <= (200 * (aiLevelF ** 2 / 48.0)) {
-        changeState{value: 800}
-    }
-
-    # ========================================================================
     # ⑪ 后跳拉开 —— ★ Zoner 的标志性行为（与 Fighter A 的"接近"完全相反）
     # 对手进入中近距离就主动跳到后方，重新拿回"能发波"的空间。
     # 排在这里（普通技/投技之后）是因为"先反击、再脱离"比"只顾逃"更合理。
     # 公共状态 105 = 后跳（有确定的后向位移，实测有效）。
     # ========================================================================
-    if ctrl && stateType = S && stateNo != 105 && stateNo != 100 && !$approach && p2BodyDist x < 70 && random <= 400 {
+    if ctrl && stateType = S && stateNo != 105 && stateNo != 100 && !$approach &&
+        !$corner && p2BodyDist x < 70 && random <= 400 {
         changeState{value: 105}
     }
 

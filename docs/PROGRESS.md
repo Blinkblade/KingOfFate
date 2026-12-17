@@ -1,6 +1,6 @@
 # KingOfFate — 当前进展总览
 
-> **2026-12-13 · A、B1、B2 已完成**　[精修计划书](P6.5-archer-polish-plan.md) · [A 气量边界](iterations/20261213-archer-power.md) · [B1 距离](iterations/20261213-archer-spacing.md) · [B2 留气与对空](iterations/20261213-archer-resources.md)。新版四场镜像观察侧 D 起手 11 次，10 次离弦。剑雨通过受控测试，自然局未满气。下一项 B3 角色特色与招式选择。KFM 仅用于兼容性与历史复现。
+> **2026-12-17 · A、B1–B3 已完成**　[精修计划书](P6.5-archer-polish-plan.md) · [B3 选招与角落测试](iterations/20261217-archer-choices.md)。四场镜像观察侧后跳箭 24 次，二段 29 次。下一批 C 先建 37 状态复查表并复现斜射判定。KFM 仅用于兼容性与历史复现，观感签字与合并仍为 BLOCKED。
 
 > [D 伪·螺旋剑银色锥刃与箭形对照](iterations/20261212-archer-silver.md)
 
