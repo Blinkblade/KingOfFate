@@ -43,11 +43,14 @@ ignoreHitPause if roundState = 2 {
 
     rows = read_trace(LOG)
     for i, value in enumerate(VALUES):
-        samples = [rows[169+i*62+j] for j in range(3)]
-        # Measure the gate in range. check_reserve separately covers gap 80
-        # with both a stationary target and an incoming one.
-        if not all(v[4] == 1 for v in samples) or abs(samples[0][5]-32) > 1:
-            raise AssertionError(f"Bad air fixture: {samples}")
+        t = 168 + i*62
+        setup = rows[t]
+        samples = [rows[t+j] for j in range(1, 4)]
+        # Check spacing before the AI decision. At <400 power a legal retreat
+        # (105) can already have moved the fighter by the next sample.
+        if (setup[2:5] != [value, 0, 1] or abs(setup[5]-32) > 1
+                or not all(v[4] == 1 for v in samples)):
+            raise AssertionError(f"Bad air fixture: {setup}, {samples}")
         cast = [v for v in samples if v[0] == 1100]
         if value < 400:
             if cast or any(v[3] == 120 for v in samples):

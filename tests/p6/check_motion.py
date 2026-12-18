@@ -69,7 +69,8 @@ class MotionTests(unittest.TestCase):
         tips = [point(3000, n) for n in range(7, 12)]
         self.assertEqual([x for x, y in tips], [165, 179, 197, 218, 241])
         release_y = round(tips[-1][1] * .48)
-        self.assertIn(f"offset: 70, {release_y};", STATES[3000])
+        release_x = round((tips[-1][0] - point(3005, 0)[0]) * .48)
+        self.assertIn(f"offset: {release_x}, {release_y};", STATES[3000])
         self.assertIn(f"pos: 54, {release_y};", STATES[3000])
         for frame in ACTIONS.action(3005).elements:
             self.assertEqual(point(frame.group, frame.image), (frame.clsn1[0].right, 0))

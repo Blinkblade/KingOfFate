@@ -40,6 +40,10 @@ def check():
         losses = [int(a[3]-b[3]) for a,b in zip(window,window[1:]) if a[3]!=b[3]]
         if losses != expected:
             raise AssertionError(f"{scenario}: expected {expected}, got {losses}")
+        if scenario == "standing":
+            hits = [b[0]-start for a,b in zip(window,window[1:]) if a[3] > b[3]]
+            if hits != [33, 38, 46]:
+                raise AssertionError(f"220-unit mirror hit timing changed: {hits}")
         if len(window) != 60 or sum(row[1]==3000 for row in window) != 40:
             raise AssertionError(f"{scenario}: incomplete move trace")
         if window[0][4]-min(row[4] for row in window) != 800:
@@ -49,12 +53,14 @@ def check():
         flight = [row for row in window if row[6]==3005]
         if not flight or flight[0][2]!=25:
             raise AssertionError(f"{scenario}: unexpected release tick")
-        if any(abs(row[10]+108) > .5 for row in flight):
-            raise AssertionError(f"{scenario}: flight off the bow axis")
+        # t25 samples the first displacement after spawning on the bow at -108.
+        descent = [-97, -88, -81, -76, -73, -72]
+        if [row[10] for row in flight[:6]] != descent or any(row[10] != -72 for row in flight[6:]):
+            raise AssertionError(f"{scenario}: unexpected descent or level flight")
         blast = [row for row in window if row[6]==3006]
         if bool(blast) != (35 in expected):
             raise AssertionError(f"{scenario}: detonation must follow a direct hit")
-        if any(row[8] != 0 for row in blast):
+        if any(row[8] != 0 or row[10] != -72 for row in blast):
             raise AssertionError("Blast moved after contact")
         print(scenario, losses)
 

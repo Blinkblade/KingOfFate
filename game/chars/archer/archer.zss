@@ -2020,8 +2020,10 @@ if animElem = 13 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 3005; projid: 3001;
-        postype: p1; offset: 70, -108;
-        velocity: 8, 0;
+        # 满弓剑尖 (241,-224) 对齐飞剑尖 (135,0)，素材缩放 0.48。
+        # 前 6 tick 垂直位移 11+9+7+5+3+1，水平追平原弹道 (70+8*6)。
+        postype: p1; offset: 51, -108;
+        velocity: 11.1667, 11; accel: 0, -2;
         projhits: 3; projmisstime: 3;
         projremovetime: 100; projpriority: 3; projsprpriority: 3;
         projedgebound: 40; projstagebound: 40;
@@ -3206,11 +3208,13 @@ ignoreHitPause if numProjID(3001) > 0 {
         if projHitTime(3001) >= 0 {
             modifyProjectile{
                 id: 3001; projanim: 3006; projhitanim: 3007;
-                velocity: 0, 0; projremovetime: -2;
+                velocity: 0, 0; accel: 0, 0; projremovetime: -2;
             }
         } else {
             # Blocked or cancelled in flight: no detonation.
-            modifyProjectile{id: 3001; velocity: 0, 0; projremovetime: 0}
+            modifyProjectile{id: 3001; velocity: 0, 0; accel: 0, 0; projremovetime: 0}
         }
+    } else if projVar(3001, 0, anim) = 3005 && projVar(3001, 0, vel y) < 0 {
+        modifyProjectile{id: 3001; velocity: 8, 0; accel: 0, 0}
     }
 }
