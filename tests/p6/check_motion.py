@@ -68,6 +68,9 @@ class MotionTests(unittest.TestCase):
 
         tips = [point(3000, n) for n in range(7, 12)]
         self.assertEqual([x for x, y in tips], [165, 179, 197, 218, 241])
+        self.assertEqual([y for x,y in tips], [-249, -188, -166, -165, -164])
+        self.assertIn("velocity: 11.1667, 0;", STATES[3000])
+        self.assertEqual(STATES[3000].count("pos: 54, -79;"), 2)
         release_y = round(tips[-1][1] * .48)
         release_x = round((tips[-1][0] - point(3005, 0)[0]) * .48)
         self.assertIn(f"offset: {release_x}, {release_y};", STATES[3000])
@@ -85,7 +88,7 @@ class MotionTests(unittest.TestCase):
             flight = SPRITES.rgba(sp)[0]
             for x in range(12, 242):
                 for y in range(-6, 7):
-                    i = 4*((pose.axis_y-224+y)*pose.width + pose.axis_x+x)
+                    i = 4*((pose.axis_y-164+y)*pose.width + pose.axis_x+x)
                     j = 4*((sp.axis_y+y)*sp.width + sp.axis_x+x-106)
                     pixel = flight[j:j+4]
                     if y == 0:
@@ -167,6 +170,9 @@ class MotionTests(unittest.TestCase):
                 low = n in (11,400,410,430,440)
                 for frame in ACTIONS.action(n).elements:
                     height = -.48 * min(b.top for b in frame.clsn2)
+                    if n == 3000 and 8 <= frame.image <= 13:
+                        self.assertEqual(height, .48*(200 if frame.image in (8,13) else 180))
+                        continue
                     self.assertTrue(65 < height <= 82 if low else 100 < height <= 118)
         for n in [410,430,440]:
             y = int(re.search(r'sparkxy: -?\d+, (-?\d+)', STATES[n])[1])

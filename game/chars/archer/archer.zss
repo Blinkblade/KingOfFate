@@ -1997,8 +1997,8 @@ if time = 0 {
 }
 if animElem = 8 {
     explod{
-        anim: 7240; ID: 7240;
-        postype: p1; pos: 54, -108;
+        anim: 7241; ID: 7240;
+        postype: p1; pos: 54, -79;
         scale: 0.27, 0.27;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 1; removeongethit: 1;
@@ -2008,10 +2008,10 @@ if animElem = 13 && var(10) = 0 {
     var(10) := 1;
     projectile{
         projanim: 3005; projid: 3001;
-        # 满弓剑尖 (241,-224) 对齐飞剑尖 (135,0)，素材缩放 0.48。
-        # 前 6 tick 垂直位移 11+9+7+5+3+1，水平追平原弹道 (70+8*6)。
-        postype: p1; offset: 51, -108;
-        velocity: 11.1667, 11; accel: 0, -2;
+        # 满弓剑尖 (241,-164) 对齐飞剑尖 (135,0)，素材缩放 0.48。
+        # 屈膝在满弓前完成。离弦后沿剑轴匀速直飞。
+        postype: p1; offset: 51, -79;
+        velocity: 11.1667, 0;
         projhits: 3; projmisstime: 3;
         projremovetime: 100; projpriority: 3; projsprpriority: 3;
         projedgebound: 40; projstagebound: 40;
@@ -2026,7 +2026,7 @@ if animElem = 13 && var(10) = 0 {
         air.velocity: -2, -2; air.hittime: 24;
     }
     explod{
-        anim: 7250; ID: 9300; postype: p1; pos: 54, -108;
+        anim: 7250; ID: 9300; postype: p1; pos: 54, -79;
         scale: 0.29, 0.29; bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -3054,7 +3054,5 @@ ignoreHitPause if numProjID(3001) > 0 {
             # Blocked or cancelled in flight: no detonation.
             modifyProjectile{id: 3001; velocity: 0, 0; accel: 0, 0; projremovetime: 0}
         }
-    } else if projVar(3001, 0, anim) = 3005 && projVar(3001, 0, vel y) < 0 {
-        modifyProjectile{id: 3001; velocity: 8, 0; accel: 0, 0}
     }
 }

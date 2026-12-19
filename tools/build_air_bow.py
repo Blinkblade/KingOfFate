@@ -104,6 +104,56 @@ def compose(source, pose):
                 format=0, payload=bytes(buf))
 
 
+def brace(source, entry):
+    """Seat the existing bow torso on the step and wide planted leg poses."""
+    n = entry["number"]
+    step = n in (8, 13)
+    legs = source.sprite(11, 0) if step else source.sprite(2640, 5)
+    # The two source poses have different pivots. Align their belt buckles
+    # with the bow torso and keep the boot soles on the same ground plane.
+    lx, ly, drop = (98, 196, 40) if step else (101, 177, 60)
+    pixels = {}
+    for i, ink in enumerate(source._resolve_pixels(legs)[1]):
+        y, x = divmod(i, legs.width)
+        if not ink or y < (79 if step else 81):
+            continue
+        if step and y < 131 and not (155-y <= x <= 56+y):
+            continue  # exclude both lowered knives
+        pixels[x-lx, y-ly] = ink
+
+    ax, ay = entry["axis_x"], entry["axis_y"]
+    for i, ink in enumerate(entry["payload"]):
+        if not ink:
+            continue
+        y, x = divmod(i, entry["width"])
+        x, y = x-ax, y-ay
+        if y <= -157:
+            pixels[x, y+drop] = ink
+        elif y <= -37 and x >= (73 if y < -60 else 66):
+            # Foreshorten the lower limb towards the viewer as the bow tips
+            # out of the vertical plane. It passes behind the front boot.
+            v = -157 + round((y+157) * (0.82 if step else 0.64))
+            pixels.setdefault((x, v+drop), ink)
+
+    # Route the lower string behind the coat to the new limb tip.
+    hand_x = {8: -15, 9: -18, 10: -18, 11: -18, 12: 48, 13: 45}[n]
+    hand_y = (-157 if n >= 12 else -224) + drop
+    tip_y = (-59 if step else -81) + drop
+    for y in range(hand_y, tip_y + 1):
+        x = round(hand_x + (69-hand_x)*(y-hand_y)/(tip_y-hand_y))
+        pixels.setdefault((x, y), 26)
+    left = min(x for x, y in pixels)
+    top = min(y for x, y in pixels)
+    width = max(x for x, y in pixels) - left + 1
+    height = max(y for x, y in pixels) - top + 1
+    buf = bytearray(width*height)
+    for (x,y), ink in pixels.items():
+        buf[(y-top)*width+x-left] = ink
+    entry.update(width=width, height=height, axis_x=-left, axis_y=-top,
+                 payload=bytes(buf))
+    entry.pop("link", None)
+
+
 def main():
     source = sff.Sff.load(str(TARGET))
     entries = []
@@ -119,6 +169,8 @@ def main():
             entries[-1]["link"] = sprite.linked_source_index
         if sprite.group == 3000 and 2 <= sprite.number <= 11:
             draw_sword(entries[-1])
+        if sprite.group == 3000 and 8 <= sprite.number <= 13:
+            brace(source, entries[-1])
     entries.extend(compose(source, pose) for pose in POSES)
     temp = TARGET.with_suffix(".airbow.tmp")
     temp.write_bytes(sffwrite.build_sff_v2(entries, [p.colours for p in source.palettes]))
