@@ -1,7 +1,7 @@
 # ============================================================================
-# KingOfFate — Test Fighter B（P4，Zoner）：主体状态脚本（ZSS）
+# KingOfFate — Archer（P6.5）：主体状态脚本（ZSS）
 #
-# 本文件是 Test Fighter B 的状态主体：每个 [StateDef N] 是一个状态。
+# 本文件是 Archer 的状态主体：每个 [StateDef N] 是一个状态。
 # 命令名 → 状态号的映射在 command.zss，不在本文件。
 # 由 game/chars/_template/ 克隆（P4）后扩展而来，实现样板参照 Test Fighter A。
 #
@@ -153,8 +153,8 @@ sprpriority: 2;]
 if animElem = 5 {
     explod{
         anim: 7230; ID: 8200;
-        postype: p1; pos: 9, 12;
-        scale: 0.37, 0.37;
+        postype: p1; pos: 9, -7;
+        scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -177,7 +177,7 @@ if animElem = 5 {
         pausetime: 8, 8;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -66;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -288,10 +288,10 @@ sprpriority: 2;]
 
 
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
-if animElem = 5 {
+if animElem = 4 {
     explod{
         anim: 7210; ID: 8230;
-        postype: p1; pos: 18, -15;
+        postype: p1; pos: 14, -15;
         scale: 0.37, 0.37;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -301,7 +301,7 @@ if time = 0 {
     call AtkInit(1);
 }
 
-if animElem = 5 {
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -316,7 +316,7 @@ if animElem = 5 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -70;
+        sparkxy: -10, -69;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -354,8 +354,8 @@ sprpriority: 2;]
 if animElem = 5 {
     explod{
         anim: 7260; ID: 8240;
-        postype: p1; pos: 0, 5;
-        scale: 0.44, 0.44;
+        postype: p1; pos: 2, -6;
+        scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -379,7 +379,7 @@ if animElem = 5 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -66;
+        sparkxy: -10, -78;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -430,8 +430,8 @@ sprpriority: 2;]
 if animElem = 5 {
     explod{
         anim: 7210; ID: 8250;
-        postype: p1; pos: 10, -8;
-        scale: 0.41, 0.41;
+        postype: p1; pos: 5, -15;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -484,9 +484,9 @@ sprpriority: 2;]
 
 if animElem = 6 {
     explod{
-        anim: 7200; ID: 8251;
-        postype: p1; pos: 4, 36;
-        scale: 0.41, 0.41;
+        anim: 7210; ID: 8251;
+        postype: p1; pos: 5, -22;
+        scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -511,7 +511,7 @@ if animElem = 6 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -70;
+        sparkxy: -10, -72;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -544,9 +544,9 @@ sprpriority: 2;]
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
 if animElem = 5 {
     explod{
-        anim: 7230; ID: 8252;
-        postype: p1; pos: 8, 14;
-        scale: 0.37, 0.37;
+        anim: 7260; ID: 8252;
+        postype: p1; pos: 8, -6;
+        scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -567,7 +567,7 @@ if animElem = 5 {
         pausetime: 6, 6;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -70;
+        sparkxy: -10, -78;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -600,9 +600,9 @@ sprpriority: 2;]
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
 if animElem = 4 {
     explod{
-        anim: 7220; ID: 8253;
-        postype: p1; pos: 8, -13;
-        scale: 0.5, 0.5;
+        anim: 7210; ID: 8253;
+        postype: p1; pos: 5, -3;
+        scale: 0.46, 0.46;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -626,7 +626,7 @@ if animElem = 4 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -66;
+        sparkxy: -10, -68;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -673,11 +673,11 @@ if time >= 5 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if animElem = 3 {
+if animElem = 5 {
     explod{
-        anim: 7200; ID: 8260;
-        postype: p1; pos: 6, 46;
-        scale: 0.41, 0.41;
+        anim: 7210; ID: 8260;
+        postype: p1; pos: 0, -18;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -686,7 +686,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 3 {
+if animElem = 5 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -701,7 +701,7 @@ if animElem = 3 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -75;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -742,8 +742,8 @@ if time >= 4 {
 if animElem = 5 {
     explod{
         anim: 7260; ID: 8261;
-        postype: p1; pos: 0, -15;
-        scale: 0.44, 0.44;
+        postype: p1; pos: 0, -28;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -767,7 +767,7 @@ if animElem = 5 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -130;
+        sparkxy: 0, -103;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -805,11 +805,11 @@ if time >= 5 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if animElem = 5 {
+if animElem = 4 {
     explod{
-        anim: 7260; ID: 8262;
-        postype: p1; pos: 0, 12;
-        scale: 0.39, 0.39;
+        anim: 7210; ID: 8262;
+        postype: p1; pos: 8, -10;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -818,7 +818,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 5 {
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -833,7 +833,7 @@ if animElem = 5 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -70;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -871,11 +871,11 @@ if time >= 6 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if animElem = 8 {
+if animElem = 7 {
     explod{
         anim: 7220; ID: 8263;
-        postype: p1; pos: 10, 0;
-        scale: 0.48, 0.48;
+        postype: p1; pos: 7, 4;
+        scale: 0.43, 0.43;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -884,7 +884,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 8 {
+if animElem = 7 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -899,7 +899,7 @@ if animElem = 8 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -43;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -940,8 +940,8 @@ if time >= 3 {
 if animElem = 6 {
     explod{
         anim: 7210; ID: 8264;
-        postype: p1; pos: 5, -8;
-        scale: 0.4, 0.4;
+        postype: p1; pos: 4, -21;
+        scale: 0.39, 0.39;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -965,7 +965,7 @@ if animElem = 6 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -72;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -1011,7 +1011,7 @@ if time = 22 {
         anim: 7250; ID: 8105;
         postype: p1; pos: 55, -80;
         scale: 0.22, 0.22;
-        bindtime: -1; removetime: -2;
+        bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
@@ -1044,7 +1044,7 @@ if animElem = 12 && var(10) = 0 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, 0;
+        sparkxy: 16, 16;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -1093,10 +1093,10 @@ if time >= 3 {
 
 
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
-if animElem = 2 {
+if animElem = 4 {
     explod{
         anim: 7210; ID: 8266;
-        postype: p1; pos: 4, 3;
+        postype: p1; pos: 6, -10;
         scale: 0.42, 0.42;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -1106,7 +1106,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 2 {
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: S, NA;
@@ -1121,7 +1121,7 @@ if animElem = 2 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -67;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -1161,9 +1161,9 @@ if time >= 3 {
 # ★ 2026-11-11 打击感：命中帧的刀光/冲击特效（只在这一 tick 放一次）。
 if animElem = 4 {
     explod{
-        anim: 7200; ID: 8267;
-        postype: p1; pos: 0, 53;
-        scale: 0.46, 0.46;
+        anim: 7220; ID: 8267;
+        postype: p1; pos: 4, 4;
+        scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1187,7 +1187,7 @@ if animElem = 4 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -76;
+        sparkxy: -10, -38;
         hitsound: 9000, 0;
         guardsound: 9000, 1;
         ground.type: High;
@@ -1214,8 +1214,8 @@ sprpriority: 2;]
 if animElem = 3 {
     explod{
         anim: 7210; ID: 8400;
-        postype: p1; pos: 10, 0;
-        scale: 0.33, 0.33;
+        postype: p1; pos: 11, 1;
+        scale: 0.32, 0.32;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1236,7 +1236,7 @@ if animElem = 3 {
         pausetime: 8, 8;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -42;
+        sparkxy: -10, -49;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Low;
@@ -1258,18 +1258,7 @@ call EndState(1);
 
 
 # ============================================================================
-# ★★★ 蹲重拳 C（Crouching Heavy Punch）—— **对空 Normal（Anti-Air Normal）** ★★★
-#
-# 几何：判定框向上抬到 **y = -112**（Fighter A 同位置是 -94），x 26→58。
-#       .air 的 Action 410 把它画成一条从腰到头顶的斜柱。
-#   含义：对手跳入时身体大致落在 y = -60 … -110 这一段，本判定框正覆盖它。
-#
-# 代价（合同 §10.2 要求"可靠但有 Recovery 风险"）：
-#   起手 8 tick、收招 14 tick —— 挥空后有一段完全不能动。
-#
-# ★ 它对地面目标**不是万能技**：判定框集中在高处，贴地/低姿目标不在范围内 ——
-#   Gate 4 实测了"地面目标打不到、空中目标打得到"这个几何事实。
-# ============================================================================
+# ↓S 蹲重斩，t9 从下盘切入，命中后挑起对手。防空用 →S 或 →C。
 [StateDef 410;
 type: C; movetype: A; physics: C;
 juggle: 4; velset: 0, 0; ctrl: 0;
@@ -1280,9 +1269,9 @@ sprpriority: 2;]
 # Art pass: non-interactive visual accents.
 if animElem = 4 {
     explod{
-        anim: 7220; ID: 8410;
-        postype: p1; pos: 7, 0;
-        scale: 0.44, 0.44;
+        anim: 7260; ID: 8410;
+        postype: p1; pos: 8, 1;
+        scale: 0.31, 0.31;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1308,7 +1297,7 @@ if animElem = 4 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -95;        # 火花在头顶
+        sparkxy: -10, -21;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1345,8 +1334,8 @@ sprpriority: 2;]
 if animElem = 5 {
     explod{
         anim: 7210; ID: 8430;
-        postype: p1; pos: 15, 30;
-        scale: 0.32, 0.32;
+        postype: p1; pos: 18, 22;
+        scale: 0.26, 0.26;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1370,7 +1359,7 @@ if animElem = 5 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -14;
+        sparkxy: -10, -12;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Low;
@@ -1405,9 +1394,9 @@ sprpriority: 2;]
 # Art pass: non-interactive visual accents.
 if animElem = 4 {
     explod{
-        anim: 7200; ID: 8440;
-        postype: p1; pos: 2, 85;
-        scale: 0.4, 0.4;
+        anim: 7210; ID: 8440;
+        postype: p1; pos: 9, 34;
+        scale: 0.34, 0.34;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1433,7 +1422,7 @@ if animElem = 4 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -5, -10;
+        sparkxy: -5, -13;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Trip;
@@ -1470,7 +1459,7 @@ sprpriority: 2;]
 if animElem = 3 {
     explod{
         anim: 7210; ID: 8600;
-        postype: p1; pos: 5, 5;
+        postype: p1; pos: 7, 7;
         scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -1492,7 +1481,7 @@ if animElem = 3 {
         pausetime: 7, 8;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -58;
+        sparkxy: -10, -37;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1525,8 +1514,8 @@ sprpriority: 2;]
 if animElem = 4 {
     explod{
         anim: 7220; ID: 8610;
-        postype: p1; pos: 5, 12;
-        scale: 0.48, 0.48;
+        postype: p1; pos: 4, 4;
+        scale: 0.38, 0.38;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1552,7 +1541,7 @@ if animElem = 4 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -55;
+        sparkxy: -10, -29;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1585,8 +1574,8 @@ sprpriority: 2;]
 # ★ 2026-12-06 补打击特效（此前这一招没有任何视觉反馈）
 if animElem = 5 {
     explod{
-        anim: 7260; ID: 8630;
-        postype: p1; pos: 3, 20;
+        anim: 7210; ID: 8630;
+        postype: p1; pos: 17, 10;
         scale: 0.33, 0.33;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -1611,7 +1600,7 @@ if animElem = 5 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -5, -35;
+        sparkxy: -5, -37;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1641,11 +1630,11 @@ poweradd: 30;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if animElem = 7 {
+if animElem = 4 {
     explod{
         anim: 7220; ID: 8640;
-        postype: p1; pos: 7, 4;
-        scale: 0.48, 0.48;
+        postype: p1; pos: 10, 1;
+        scale: 0.4, 0.4;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1656,7 +1645,7 @@ if time = 0 {
     call AtkInit(2);
 }
 
-if animElem = 7 {
+if animElem = 4 {
     var(4) := 1;
     hitDef{
         attr: A, NA;
@@ -1671,7 +1660,7 @@ if animElem = 7 {
         envshake.freq: 120;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, -40;
+        sparkxy: -10, -27;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1714,7 +1703,7 @@ if time = 0 {
         damage: 60, 6;          # ★ 投技原本**没有伤害行** → 造成 0 伤害（被 git checkout 回退过一次）
         priority: 1, Miss;
         sparkno: S7190;
-        sparkxy: -8, -70;
+        sparkxy: -6, -76;
         p1sprpriority: 1;
         p1facing: 1;
         p2facing: 1;
@@ -1824,18 +1813,18 @@ sprpriority: 2;]
 if time = 0 {
     explod{
         anim: 7240; ID: 7240;
-        postype: p1; pos: 15, -65;
+        postype: p1; pos: 49, -87;
         scale: 0.23, 0.23;
-        bindtime: -1; removetime: -2;
+        bindtime: 0; removetime: 3;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
 if animElem = 4 {
     explod{
         anim: 7250; ID: 7250;
-        postype: p1; pos: 84, -85;
+        postype: p1; pos: 57, -85;
         scale: 0.18, 0.18;
-        bindtime: -1; removetime: -2;
+        bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
@@ -1856,8 +1845,7 @@ if animElem = 4 && var(10) = 0 {
         projanim: 1005;
         projid: 1000;
         postype: p1;
-        offset: 84, -85;          # ★ 修：贴近弓的高度-95（原 -60 太低，视觉上像从大腿射出）
-                                 #   判定框已向下延伸到 +20，飞行高度 -95~-65 覆盖躯干，但站立受击框只到 -93 → 箭从头顶飞过打不到人。
+        offset: 57, -85;
                                  #   降到胸口 -60：能打到站立对手，且跳起来可躲（正确的投射物交互）
         velocity: 6, 0;           # 每 tick 前进 6 px（方向由朝向决定）
         projhits: 1;              # ① 命中 1 次即消失
@@ -1879,7 +1867,7 @@ if animElem = 4 && var(10) = 0 {
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: -10, 0;
+        sparkxy: min(57, p2Dist x - 70), 0;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -1933,11 +1921,11 @@ poweradd: 35;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if time = 9 {
+if animElem = 4 {
     explod{
         anim: 7260; ID: 7260;
-        postype: p1; pos: 0, 0;
-        scale: 0.48, 0.48;
+        postype: p1; pos: 1, -10;
+        scale: 0.49, 0.49;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -1969,7 +1957,7 @@ if animElem = 4 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         envshake.freq: 160;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -130;         # 火花位置高 —— 在头顶之上
+        sparkxy: 0, -102;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Low;
@@ -2031,7 +2019,7 @@ if animElem = 13 && var(10) = 0 {
         animtype: Hard; guardflag: MA; hitflag: MAF;
         priority: 6, Hit; pausetime: 2, 5;
         envshake.time: 5; envshake.ampl: 2; envshake.freq: 150;
-        sparkno: S7190; guard.sparkno: S7191; sparkxy: -10, 0;
+        sparkno: S7190; guard.sparkno: S7191; sparkxy: min(54, p2Dist x - 77), 0;
         hitsound: 9000, 0; guardsound: 9000, 1;
         ground.type: High; ground.slidetime: 12; ground.hittime: 20;
         ground.velocity: -2; airguard.velocity: -3, -1.3;
@@ -2177,7 +2165,7 @@ if animElem = 4 && var(10) = 0 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2216,7 +2204,7 @@ if animElem = 6 && var(10) = 1 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2255,7 +2243,7 @@ if animElem = 8 && var(10) = 2 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2294,7 +2282,7 @@ if animElem = 10 && var(10) = 3 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2333,7 +2321,7 @@ if animElem = 11 && var(10) = 4 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2372,7 +2360,7 @@ if animElem = 12 && var(10) = 5 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2411,7 +2399,7 @@ if animElem = 13 && var(10) = 6 {
         envshake.time: 4; envshake.ampl: 1; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2450,7 +2438,7 @@ if animElem = 14 && var(10) = 7 {
         envshake.time: 6; envshake.ampl: 2; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2489,7 +2477,7 @@ if animElem = 15 && var(10) = 8 {
         envshake.time: 7; envshake.ampl: 3; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2528,7 +2516,7 @@ if animElem = 16 && var(10) = 9 {
         envshake.time: 12; envshake.ampl: 5; envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -60;
+        sparkxy: 0, -8;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2550,8 +2538,8 @@ call EndState(0);
 
 # ============================================================================
 # ★ P6 新操作体系：斜下射箭 —— StateDef 1150
-#   ↓C —— 打蹲防与落地，飞行道具 / 下段
-#   消耗 300 气 | lv3 | 伤害 55
+#   ↓C 斜射可打蹲姿，站防与蹲防均有效
+#   消耗 300 气 | lv3 | 伤害 50
 # ============================================================================
 [StateDef 1150;
 type: S; movetype: A; physics: S;
@@ -2564,18 +2552,18 @@ sprpriority: 2;]
 if time = 0 {
     explod{
         anim: 7240; ID: 7240;
-        postype: p1; pos: 15, -65;
+        postype: p1; pos: 49, -89;
         scale: 0.23, 0.23;
-        bindtime: -1; removetime: -2;
+        bindtime: 0; removetime: 10;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
 if animElem = 6 {
     explod{
         anim: 7250; ID: 7250;
-        postype: p1; pos: 84, -95;
+        postype: p1; pos: 57, -86;
         scale: 0.18, 0.18;
-        bindtime: -1; removetime: -2;
+        bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
@@ -2593,7 +2581,7 @@ if animElem = 6 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         projanim: 1155;
         projid: 1150;
         postype: p1;
-        offset: 84, -95;
+        offset: 57, -86;
         velocity: 7, 3;
         projhits: 1;
         projremovetime: 90;
@@ -2613,7 +2601,7 @@ if animElem = 6 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, 0;
+        sparkxy: min(30, p2Dist x - 70), min(12, (p2Dist x - 70) * 0.43);
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2636,7 +2624,7 @@ call EndState(0);
 # ============================================================================
 # ★ P6 新操作体系：后撤投剑 —— StateDef 1200
 #   ←C —— 拉开距离的同时投出剑，中距离 / 拉开
-#   消耗 400 气 | lv3 | 伤害 65
+#   消耗 400 气 | lv3 | 伤害 56
 # ============================================================================
 [StateDef 1200;
 type: S; movetype: A; physics: S;
@@ -2649,13 +2637,13 @@ sprpriority: 2;]
 if time = 0 {
     explod{
         anim: 7240; ID: 7240;
-        postype: p1; pos: 0, -70;
+        postype: p1; pos: 12, -88;
         scale: 0.3, 0.3;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 12 {
+if animElem = 7 {
     explod{
         anim: 7250; ID: 7250;
         postype: p1; pos: 40, -90;
@@ -2714,7 +2702,7 @@ if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         envshake.freq: 150;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, 0;
+        sparkxy: min(88, p2Dist x - 56), 0;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: High;
@@ -2737,7 +2725,7 @@ call EndState(0);
 # ============================================================================
 # ★ P6 新操作体系：突进斩 —— StateDef 1300
 #   →D —— 突进接近，中距离 / 突进 / 破防
-#   消耗 600 气 | lv3 | 伤害 85
+#   消耗 600 气 | lv3 | 伤害 78
 # ============================================================================
 [StateDef 1300;
 type: S; movetype: A; physics: S;
@@ -2756,11 +2744,11 @@ if time = 0 {
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
 }
-if time = 12 {
+if animElem = 6 {
     explod{
-        anim: 7200; ID: 7260;
-        postype: p1; pos: 0, 45;
-        scale: 0.48, 0.48;
+        anim: 7200; ID: 9130;
+        postype: p1; pos: 3, 10;
+        scale: 0.45, 0.45;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
     }
@@ -2783,7 +2771,7 @@ if time = 0 {
     call AtkInit(3);
 }
 
-if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 7 帧（原写 6）
+if animElem = 6 {          # ★ P6 对齐：AIR 重排后首个判定元素是第 6 帧
     var(4) := 1;
     hitDef{
         attr: S, SA;
@@ -2798,7 +2786,7 @@ if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         envshake.freq: 160;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -90;
+        sparkxy: 0, -78;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Low;
@@ -2823,7 +2811,7 @@ call EndState(0);
 # ============================================================================
 # ★ P6 新操作体系：跳劈下压 —— StateDef 1400
 #   ↓D —— 压制起手，近身 / 破防
-#   消耗 600 气 | lv3 | 伤害 90
+#   消耗 600 气 | lv3 | 伤害 84
 # ============================================================================
 [StateDef 1400;
 type: S; movetype: A; physics: S;
@@ -2833,10 +2821,10 @@ poweradd: 0;
 sprpriority: 2;]
 
 # Art pass: non-interactive visual accents.
-if animElem = 7 {
+if animElem = 13 {
     explod{
         anim: 7270; ID: 9400;
-        postype: p1; pos: 45, 0;
+        postype: p1; pos: 14, 0;
         scale: 0.34, 0.34;
         bindtime: 0; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -2844,8 +2832,8 @@ if animElem = 7 {
 }
 if animElem = 7 {
     explod{
-        anim: 7220; ID: 7220;
-        postype: p1; pos: 0, 0;
+        anim: 7230; ID: 9140;
+        postype: p1; pos: 16, -1;
         scale: 0.48, 0.48;
         bindtime: -1; removetime: -2;
         ownpal: 1; sprpriority: 3; removeongethit: 1;
@@ -2875,7 +2863,7 @@ if animElem = 7 {          # ★ P6 对齐：AIR 重排后首个判定元素是�
         envshake.freq: 170;
         sparkno: S7190;
         guard.sparkno: S7191;
-        sparkxy: 0, -90;
+        sparkxy: 0, -66;
         hitsound: 9000, 0;      # [P6] 原 5,x 是 KFM 编号，kuri 库里不存在
         guardsound: 9000, 1;    # [P6] 原 6,0 是 KFM 编号，kuri 库里不存在
         ground.type: Low;
@@ -2898,155 +2886,7 @@ call EndState(0);
 
 
 # ============================================================================
-# ★ 新增「闪身」：前冲闪 —— StateDef 110
-#   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
-#   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
-# ============================================================================
-# ============================================================================
-# ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
-#
-# 简化版（P6 范围，完整结界演出留给 P7）：咏唱起手 → 剑雨。
-#   费用 2000 气（= 整条气槽），lv4。
-#   伤害全部在剑的投射物上（Action 3105）；本体动作没有 Clsn1。
-#   剑以**对手**为基准生成（postype: p2），从上方落下 —— 这才是"剑雨"。
-#      10 把 × 80 = 上限 800；实测常见 4~6 连 ⇒ 320~480（32%~48% 血）。
-#
-# ★ 2026-11-03 第二次：单把 16 → 50。
-#   原来的问题不是"数字小"，是**结构倒挂**：
-#       Super（3000）花 800 气，命中加两次爆炸合计 126；
-#       终极（3100）花 2000 气（整条槽）只有 10 × 16 = 160 上限、实测 96。
-#   花两倍的气打出四分之一的伤害 —— 那不是"大招"，是惩罚。
-# ★ 2026-11-08 第三次（负责人试玩反馈）：单把 50 → 80，剑的击退 -2 → -1、
-#   hittime 18 → 20。原因：50 × 6 连 = 300 只在"对手站着不动"时成立，
-#   实机里对手会走位/被前一把剑推开，常常只吃到 2~3 把 = 100~150，
-#   体感完全不像整槽大招。改成 80 之后 **连到 4 把就 320 ≥ 30% 血**，
-#   这是"一次至少打掉 30%"的保底，不是最好情况。
-#   减小击退 / 加长硬直是为了让后续剑更容易连上（剑落点是固定的，
-#   对手被推太远就会漏）。
-
-# ============================================================================
-# ★ P6 新操作体系：斜下射箭 —— StateDef 1150
-#   ↓C —— 打蹲防与落地，飞行道具 / 下段
-#   消耗 300 气 | lv3 | 伤害 55
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：后撤投剑 —— StateDef 1200
-#   ←C —— 拉开距离的同时投出剑，中距离 / 拉开
-#   消耗 400 气 | lv3 | 伤害 65
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：突进斩 —— StateDef 1300
-#   →D —— 突进接近，中距离 / 突进 / 破防
-#   消耗 600 气 | lv3 | 伤害 85
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：跳劈下压 —— StateDef 1400
-#   ↓D —— 压制起手，近身 / 破防
-#   消耗 600 气 | lv3 | 伤害 90
-# ============================================================================
-# ============================================================================
-# ★ 新增「闪身」：前冲闪 —— StateDef 110
-#   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
-#   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
-# ============================================================================
-# ============================================================================
-# ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
-#
-# 简化版（P6 范围，完整结界演出留给 P7）：咏唱起手 → 剑雨。
-#   费用 2000 气（= 整条气槽），lv4。
-#   伤害全部在剑的投射物上（Action 3105）；本体动作没有 Clsn1。
-#   剑以**对手**为基准生成（postype: p2），从上方落下 —— 这才是"剑雨"。
-#      10 把 × 80 = 上限 800；实测常见 4~6 连 ⇒ 320~480（32%~48% 血）。
-#
-# ★ 2026-11-03 第二次：单把 16 → 50。
-#   原来的问题不是"数字小"，是**结构倒挂**：
-#       Super（3000）花 800 气，命中加两次爆炸合计 126；
-#       终极（3100）花 2000 气（整条槽）只有 10 × 16 = 160 上限、实测 96。
-#   花两倍的气打出四分之一的伤害 —— 那不是"大招"，是惩罚。
-# ★ 2026-11-08 第三次（负责人试玩反馈）：单把 50 → 80，剑的击退 -2 → -1、
-#   hittime 18 → 20。原因：50 × 6 连 = 300 只在"对手站着不动"时成立，
-#   实机里对手会走位/被前一把剑推开，常常只吃到 2~3 把 = 100~150，
-#   体感完全不像整槽大招。改成 80 之后 **连到 4 把就 320 ≥ 30% 血**，
-#   这是"一次至少打掉 30%"的保底，不是最好情况。
-#   减小击退 / 加长硬直是为了让后续剑更容易连上（剑落点是固定的，
-#   对手被推太远就会漏）。
-
-# ============================================================================
-# ★ P6 新操作体系：斜下射箭 —— StateDef 1150
-#   ↓C —— 打蹲防与落地，飞行道具 / 下段
-#   消耗 300 气 | lv3 | 伤害 55
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：后撤投剑 —— StateDef 1200
-#   ←C —— 拉开距离的同时投出剑，中距离 / 拉开
-#   消耗 400 气 | lv3 | 伤害 65
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：突进斩 —— StateDef 1300
-#   →D —— 突进接近，中距离 / 突进 / 破防
-#   消耗 600 气 | lv3 | 伤害 85
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：跳劈下压 —— StateDef 1400
-#   ↓D —— 压制起手，近身 / 破防
-#   消耗 600 气 | lv3 | 伤害 90
-# ============================================================================
-# ============================================================================
-# ★ 新增「闪身」：前冲闪 —— StateDef 110
-#   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
-#   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
-# ============================================================================
-# ============================================================================
-# ★ P6：无限剑制（Unlimited Blade Works）—— StateDef 3100
-#
-# 简化版（P6 范围，完整结界演出留给 P7）：咏唱起手 → 剑雨。
-#   费用 2000 气（= 整条气槽），lv4。
-#   伤害全部在剑的投射物上（Action 3105）；本体动作没有 Clsn1。
-#   剑以**对手**为基准生成（postype: p2），从上方落下 —— 这才是"剑雨"。
-#      10 把 × 80 = 上限 800；实测常见 4~6 连 ⇒ 320~480（32%~48% 血）。
-#
-# ★ 2026-11-03 第二次：单把 16 → 50。
-#   原来的问题不是"数字小"，是**结构倒挂**：
-#       Super（3000）花 800 气，命中加两次爆炸合计 126；
-#       终极（3100）花 2000 气（整条槽）只有 10 × 16 = 160 上限、实测 96。
-#   花两倍的气打出四分之一的伤害 —— 那不是"大招"，是惩罚。
-# ★ 2026-11-08 第三次（负责人试玩反馈）：单把 50 → 80，剑的击退 -2 → -1、
-#   hittime 18 → 20。原因：50 × 6 连 = 300 只在"对手站着不动"时成立，
-#   实机里对手会走位/被前一把剑推开，常常只吃到 2~3 把 = 100~150，
-#   体感完全不像整槽大招。改成 80 之后 **连到 4 把就 320 ≥ 30% 血**，
-#   这是"一次至少打掉 30%"的保底，不是最好情况。
-#   减小击退 / 加长硬直是为了让后续剑更容易连上（剑落点是固定的，
-#   对手被推太远就会漏）。
-
-# ============================================================================
-# ★ P6 新操作体系：斜下射箭 —— StateDef 1150
-#   ↓C —— 打蹲防与落地，飞行道具 / 下段
-#   消耗 300 气 | lv3 | 伤害 55
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：后撤投剑 —— StateDef 1200
-#   ←C —— 拉开距离的同时投出剑，中距离 / 拉开
-#   消耗 400 气 | lv3 | 伤害 65
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：突进斩 —— StateDef 1300
-#   →D —— 突进接近，中距离 / 突进 / 破防
-#   消耗 600 气 | lv3 | 伤害 85
-# ============================================================================
-# ============================================================================
-# ★ P6 新操作体系：跳劈下压 —— StateDef 1400
-#   ↓D —— 压制起手，近身 / 破防
-#   消耗 600 气 | lv3 | 伤害 90
-# ============================================================================
-# ============================================================================
-# ★ 新增「闪身」：前冲闪 —— StateDef 110
-#   → 快速接近对手，同时无敌穿过箭矢（破解弓箭压制）
-#   输入 A+Z（轻拳 + 轻脚同时，KOF97 的 A+B 闪身）；**不耗气**
-#   前 12 tick 无受击框（无敌），其后恢复受击框 → 甩空会被惩罚
-# ============================================================================
+# →A+Z 前闪、←A+Z 后闪、↓A+Z 下闪。t12 恢复受击框并停步。
 [StateDef 110;
 type: S; physics: S;
 anim: 110;

@@ -112,7 +112,7 @@ class MotionTests(unittest.TestCase):
     def test_light_follow_through(self):
         # Preserve startup, active ticks and total length while holding the
         # extended pose into recovery without giving it another hitbox.
-        for n, start, total, pose, hold in [(230, 8, 20, 6, 3), (400, 6, 21, 4, 5),
+        for n, start, total, pose, hold in [(230, 8, 20, 5, 3), (400, 6, 21, 4, 5),
                                             (430, 8, 22, 5, 3), (600, 8, 23, 3, 4),
                                             (630, 6, 20, 4, 4)]:
             with self.subTest(state=n):
@@ -143,7 +143,65 @@ class MotionTests(unittest.TestCase):
     def test_air_heavy_uses_body_sprites(self):
         frames = ACTIONS.action(640).elements
         self.assertTrue(all(SPRITES.sprite(f.group, f.image).height >= 150 for f in frames))
-        self.assertIn((640, 6), [(f.group, f.image) for f in frames if f.clsn1])
+        self.assertEqual([(f.group, f.image) for f in frames if f.clsn1],
+                         [(2670, 3), (2670, 4)])
+        self.assertEqual([i for i,e in enumerate(f for f in frames for _ in range(f.time))
+                          if e.clsn1], [6,7,8,9])
+
+    def test_directional_contact_poses(self):
+        for n, group, images, tick, duration in [
+            (260, 2600, [4,5], 5, 4), (262, 230, [3,4,5], 12, 4),
+            (263, 2670, [3,4], 14, 5), (266, 230, [3,4,5], 5, 4),
+        ]:
+            with self.subTest(state=n):
+                frames = ACTIONS.action(n).elements
+                self.assertEqual([(f.group, f.image) for f in frames if f.clsn1],
+                                 [(group, i) for i in images])
+                ticks = [f for f in frames for _ in range(f.time)]
+                self.assertEqual([i for i,f in enumerate(ticks) if f.clsn1],
+                                 list(range(tick, tick+duration)))
+
+    def test_low_contacts_and_stance(self):
+        for n in [0,11,20,21,400,410,430,440,1000,1150,3000,3100]:
+            with self.subTest(state=n):
+                low = n in (11,400,410,430,440)
+                for frame in ACTIONS.action(n).elements:
+                    height = -.48 * min(b.top for b in frame.clsn2)
+                    self.assertTrue(65 < height <= 82 if low else 100 < height <= 118)
+        for n in [410,430,440]:
+            y = int(re.search(r'sparkxy: -?\d+, (-?\d+)', STATES[n])[1])
+            for f in ACTIONS.action(n).elements:
+                for box in f.clsn1:
+                    self.assertTrue(.48*box.top <= y <= .48*box.bottom)
+
+    def test_contact_timing(self):
+        for n, start, active, total in [
+                (200,4,4,17), (210,10,8,29), (230,8,3,20), (240,8,6,27),
+                (400,6,3,21), (410,9,3,27), (430,8,3,22), (440,5,4,19),
+                (600,8,3,23), (610,9,3,28), (630,6,3,20), (640,6,4,19),
+                (250,4,4,17), (251,10,8,29), (252,8,3,20), (253,8,6,27),
+                (260,5,4,20), (261,8,5,29), (262,12,4,18), (263,14,5,29),
+                (264,10,5,23), (266,5,4,19), (267,6,5,21),
+                (1100,9,3,32), (1300,12,3,29), (1400,12,3,29)]:
+            with self.subTest(state=n):
+                frames = ACTIONS.action(n).elements
+                ticks = [bool(f.clsn1) for f in frames for _ in range(f.time)]
+                self.assertEqual(ticks, [False]*start + [True]*active + [False]*(total-start-active))
+                trigger = re.search(r"if animElem = (\d+) \{[^{}]*hitDef\{",STATES[n])
+                self.assertEqual(sum(f.time for f in frames[:int(trigger[1])-1]),start)
+
+    def test_arrows_follow_diagonal(self):
+        for n, slope in [(1155,3/7), (2700,1)]:
+            for frame in ACTIONS.action(n).elements:
+                for strips in (frame.clsn1,frame.clsn2):
+                    self.assertEqual(len(strips),4)
+                    for a,b in zip(strips,strips[1:]):
+                        self.assertEqual(a.right,b.left)
+                    for b in strips:
+                        for x in (b.left,b.right):
+                            self.assertTrue(b.top <= slope*x <= b.bottom)
+        for n in (1150,1200):
+            self.assertFalse(any(f.clsn1 for f in ACTIONS.action(n).elements))
 
     def test_bow_release(self):
         for n, tick in [(265, 22), (1000, 3), (1150, 10)]:
