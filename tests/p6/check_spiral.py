@@ -57,12 +57,12 @@ def check():
         # A blocked sword freezes on contact while 3005 is still visible.
         for row in flight:
             speed = 0 if scenario == "guard" and row[2] >= 31 else 11.1667
-            if row[10] != -79 or abs(row[8]-speed) > .01:
+            if row[10] != -86 or abs(row[8]-speed) > .01:
                 raise AssertionError(f"{scenario}: unexpected trajectory {row}")
         blast = [row for row in window if row[6]==3006]
         if bool(blast) != (35 in expected):
             raise AssertionError(f"{scenario}: detonation must follow a direct hit")
-        if any(row[8] != 0 or row[10] != -79 for row in blast):
+        if any(row[8] != 0 or row[10] != -86 for row in blast):
             raise AssertionError("Blast moved after contact")
         print(scenario, losses)
 

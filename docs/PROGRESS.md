@@ -1,6 +1,6 @@
 # KingOfFate — 当前进展总览
 
-> **2026-12-19 · A、B1–B3 已完成，C 首轮逐招修订完成**　[精修计划书](P6.5-archer-polish-plan.md) · [伪·螺旋剑屈膝平射](iterations/20261219-archer-level-shot.md)。D 在满弓前压低重心，离弦后沿剑轴匀速平飞。对站立 KFM 双向近中远均命中三段，中距下蹲可避。[37 状态逐招表](P6.5-archer-C-review.md) · [实机分镜与复测](iterations/20261219-archer-review.md)。实放 39/39，射箭专项 72/72。历史斜射叠框和墙角等边界仍待复查。KFM 仅用于兼容性与历史复现，观感签字与合并仍为 BLOCKED。
+> **2026-12-19 · A、B1–B3 已完成，C 首轮逐招修订完成**　[精修计划书](P6.5-archer-polish-plan.md) · [伪·螺旋剑站姿压低弓位](iterations/20261219-archer-standing-shot.md)。D 保留原站姿和受击框，拉弓时放低双手，离弦后沿剑轴匀速平飞。对站立 KFM 双向近中远均命中三段，中距下蹲可避。[37 状态逐招表](P6.5-archer-C-review.md) · [实机分镜与复测](iterations/20261219-archer-review.md)。实放 39/39，射箭专项 72/72。历史斜射叠框和墙角等边界仍待复查。KFM 仅用于兼容性与历史复现，观感签字与合并仍为 BLOCKED。
 
 > [D 伪·螺旋剑银色锥刃与箭形对照](iterations/20261212-archer-silver.md)
 

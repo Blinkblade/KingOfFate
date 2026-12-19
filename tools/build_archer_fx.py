@@ -13,7 +13,7 @@ import time
 
 from PIL import Image, ImageDraw, ImageFilter
 from kofassets import sff
-from archer_caladbolg import model
+from archer_caladbolg import model, POSES as SWORD
 from archer_ubw import MODELS, sword
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -224,7 +224,7 @@ def spiral(bank, frame):
         rgb = palette[ink][:3]
         if ink in (13, 46) and abs(x-50-frame*57) < 10:
             rgb = LIGHT
-        image.putpixel((ox+x-106, oy+y+224), (*rgb, 255))
+        image.putpixel((ox+x-106, oy+y-SWORD[11][1]), (*rgb, 255))
     return image, (ox, oy)
 
 

@@ -77,11 +77,11 @@ def check(side, log):
         blast = [r for r in window if r.projectile == 3006]
         if losses != ([42, 42, 42] if pose == 0 else []):
             raise AssertionError(f"{label}: unexpected damage {losses}")
-        if any(r.y != -79 for r in window if r.projectile in (3005, 3006)):
+        if any(r.y != -86 for r in window if r.projectile in (3005, 3006)):
             raise AssertionError(f"{label}: sword or blast left the release axis")
         if bool(blast) != (pose == 0) or len({r.y for r in blast}) > 1:
             raise AssertionError(f"{label}: unexpected or drifting explosion")
-        if pose == 11 and not any(r.projectile == 3005 and r.y == -79 and
+        if pose == 11 and not any(r.projectile == 3005 and r.y == -86 and
                                   r.enemy == 11 and r.x * r.facing > abs(x) for r in window):
             raise AssertionError(f"{label}: no level flight past crouching KFM")
         print(label, losses)
