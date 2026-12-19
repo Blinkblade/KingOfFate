@@ -59,16 +59,16 @@ class MotionTests(unittest.TestCase):
         # Measure the outermost opaque point beyond the bow, in sprite pixels.
         def point(group, number):
             sp = SPRITES.sprite(group, number)
-            if group == 3000:  # Exclude the raised bow at the right of pose 7.
+            if group == 3000:  # Blade outline in the indexed body palette.
                 alpha = [v in (52, 53, 76) for v in SPRITES._resolve_pixels(sp)[1]]
             else:
                 alpha = SPRITES.rgba(sp)[0][3::4]
             return max((i % sp.width - sp.axis_x, i // sp.width - sp.axis_y)
                        for i, a in enumerate(alpha) if a)
 
-        tips = [point(3000, n) for n in range(7, 12)]
-        self.assertEqual([x for x, y in tips], [165, 179, 197, 218, 241])
-        self.assertEqual([y for x,y in tips], [-249, -201, -188, -181, -179])
+        tips = [point(3000, n) for n in range(5, 12)]
+        self.assertEqual([x for x, y in tips], [157, 163, 170, 179, 197, 218, 241])
+        self.assertEqual([y for x,y in tips], [-179] * 7)
         self.assertIn("velocity: 11.1667, 0;", STATES[3000])
         self.assertEqual(STATES[3000].count("pos: 54, -86;"), 2)
         release_y = round(tips[-1][1] * .48)
@@ -77,6 +77,28 @@ class MotionTests(unittest.TestCase):
         self.assertIn(f"pos: 54, {release_y};", STATES[3000])
         for frame in ACTIONS.action(3005).elements:
             self.assertEqual(point(frame.group, frame.image), (frame.clsn1[0].right, 0))
+
+    def test_level_draw_hand_motion(self):
+        # Check the hands independently of the blade. Its front edge can
+        # stay level even if the old raised-arm pose slips back in.
+        hands = []
+        for n in range(5, 12):
+            sp = SPRITES.sprite(3000, n)
+            skin = [(i % sp.width - sp.axis_x, i // sp.width - sp.axis_y)
+                    for i, c in enumerate(SPRITES._resolve_pixels(sp)[1])
+                    if c in (14, 15, 16, 17)]
+            pair = []
+            for left, right, height in [(-22, 43, -180), (75, 145, -170)]:
+                points = [(x,y) for x,y in skin if left <= x <= right and -194 <= y <= -148]
+                self.assertGreater(len(points), 70, n)
+                xs, ys = zip(*points)
+                self.assertAlmostEqual(sum(ys)/len(ys), height, delta=2)
+                pair.append(min(xs))
+            hands.append(pair)
+        for (rear, front), (next_rear, next_front) in zip(hands, hands[1:]):
+            self.assertLess(next_rear, rear)
+            self.assertGreaterEqual(next_front, front)
+        self.assertGreaterEqual(hands[-1][1] - hands[0][1], 12)
 
     def test_lower_draw_keeps_standing_pose(self):
         # Compare the soles with the standing recovery pose in AIR coordinates.
@@ -89,15 +111,16 @@ class MotionTests(unittest.TestCase):
         standing = soles(14)
         self.assertTrue(standing)
         frames = ACTIONS.action(3000).elements
-        for f in frames[8:14]:
+        for f in frames[5:14]:
             self.assertEqual((f.x, f.y), (0, 0))
             self.assertEqual(soles(f.image), standing, f.image)
             self.assertEqual([b.to_list() for b in f.clsn2],
                              [b.to_list() for b in frames[0].clsn2])
-        # The charge follows the hand, reaching the flight axis before release.
-        glow = ACTIONS.action(7241).elements
+        # The charge must not follow the removed overhead motion.
+        self.assertIn("anim: 7240; ID: 7240;", STATES[3000])
+        glow = ACTIONS.action(7240).elements
         self.assertEqual(sum(f.time for f in glow), 12)
-        self.assertEqual([f.y for f in glow[-3:]], [0,0,0])
+        self.assertTrue(all(f.y == 0 for f in glow))
 
     def test_solid_spiral_blade(self):
         # Compare the actual indexed pose to each RGBA projectile. The only

@@ -2,17 +2,19 @@
 from math import asin, hypot, pi
 
 # Pommel, tip, distance to guard, root radius. The guard folds as the bow opens.
+# From the first nocked pose through release there is only one shooting line.
+DRAW_Y = -179
 POSES = {
     2: (13, -165, 159, -17, 63, 10),
     3: (6, -181, 175, -71, 63, 10),
     4: (-12, -186, 180, -113, 63, 10),
-    5: (-25, -211, 167, -131, 63, 10),
-    6: (-35, -205, 170, -205, 63, 10),
-    7: (-68, -249, 165, -249, 83, 9),
-    8: (-65, -201, 179, -201, 82, 8),
-    9: (-72, -188, 197, -188, 86, 7),
-    10: (-73, -181, 218, -181, 86, 6),
-    11: (-75, -179, 241, -179, 86, 5),
+    5: (-21, DRAW_Y, 157, DRAW_Y, 63, 10),
+    6: (-32, DRAW_Y, 163, DRAW_Y, 68, 10),
+    7: (-44, DRAW_Y, 170, DRAW_Y, 75, 9),
+    8: (-56, DRAW_Y, 179, DRAW_Y, 82, 8),
+    9: (-65, DRAW_Y, 197, DRAW_Y, 86, 7),
+    10: (-71, DRAW_Y, 218, DRAW_Y, 86, 6),
+    11: (-75, DRAW_Y, 241, DRAW_Y, 86, 5),
 }
 
 

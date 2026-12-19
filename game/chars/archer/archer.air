@@ -2121,21 +2121,6 @@ Clsn1Default: 1
 7240,10, 0,0, 1,, A
 7240,11, 0,0, 1,, A
 
-; D only. Follow the hands from the raised bow to the lower standing draw.
-[Begin Action 7241]
-7240,0, 0,-124, 1,, A
-7240,1, 0,-124, 1,, A
-7240,2, 0,-124, 1,, A
-7240,3, 0,-39, 1,, A
-7240,4, 0,-39, 1,, A
-7240,5, 0,-16, 1,, A
-7240,6, 0,-16, 1,, A
-7240,7, 0,-3, 1,, A
-7240,8, 0,-3, 1,, A
-7240,9, 0,0, 1,, A
-7240,10, 0,0, 1,, A
-7240,11, 0,0, 1,, A
-
 ; Cosmetic only: Bow release pulse. No Clsn1 or Clsn2.
 [Begin Action 7250]
 7250,0, 0,0, 1,, A
