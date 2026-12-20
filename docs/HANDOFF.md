@@ -1,5 +1,7 @@
 # 交接文档（新窗口从零接手用）
 
+> **2026-12-21 · M4 部分完成**　[D 伪·螺旋剑（状态 3000）](iterations/20261220-archer-draw-anchor.md) 已由负责人确认，定稿版本为 `cbe9d41`。C 批次继续复查历史斜射叠框、墙角和打断。其余验收状态见[精修计划书](P6.5-archer-polish-plan.md#signoff)。
+
 > [Archer 特效修订与动态预览](iterations/20261212-archer-effects.md) · 重建使用 Pillow ≥ 9.1 和 `scripts/build_archer_art.ps1`。
 
 > [265 二轮修订与慢放](iterations/20261212-archer-air-bow.md) · 组 2690 使用跳跃腿部，放箭元素 12，t22。
@@ -42,7 +44,7 @@
 
 ## 二、现在做到哪里了
 
-**P0–P5 全部完成并已合入 main。P6（第一个正式美术角色）功能与机器验收已完成（39/39），P6.5 首轮已落地，观感待签字，见 [`P6.5-summary.md`](P6.5-summary.md)。尚未合并。**
+**P0–P5 全部完成并已合入 main。P6（第一个正式美术角色）功能与机器验收已完成（39/39），P6.5 首轮已落地，伪·螺旋剑已定稿，其余观感待签字，见 [`P6.5-summary.md`](P6.5-summary.md)。尚未合并。**
 
 ### 阶段回顾
 
