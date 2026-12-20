@@ -7,14 +7,15 @@ DRAW_Y = -179
 POSES = {
     2: (13, -165, 159, -17, 63, 10),
     3: (6, -181, 175, -71, 63, 10),
-    4: (-12, -186, 180, -113, 63, 10),
-    5: (-21, DRAW_Y, 157, DRAW_Y, 63, 10),
-    6: (-32, DRAW_Y, 163, DRAW_Y, 68, 10),
-    7: (-44, DRAW_Y, 170, DRAW_Y, 75, 9),
-    8: (-56, DRAW_Y, 179, DRAW_Y, 82, 8),
-    9: (-65, DRAW_Y, 197, DRAW_Y, 86, 7),
-    10: (-71, DRAW_Y, 218, DRAW_Y, 86, 6),
-    11: (-75, DRAW_Y, 241, DRAW_Y, 86, 5),
+    4: (0, -187, 170, -119, 52, 10),
+    20: (9, -183, 161, -151, 45, 10),
+    5: (16, DRAW_Y, 157, DRAW_Y, 39, 9),
+    6: (12, DRAW_Y, 163, DRAW_Y, 39, 9),
+    7: (5, DRAW_Y, 170, DRAW_Y, 39, 9),
+    8: (-5, DRAW_Y, 179, DRAW_Y, 39, 8),
+    9: (-17, DRAW_Y, 197, DRAW_Y, 39, 7),
+    10: (-27, DRAW_Y, 218, DRAW_Y, 39, 6),
+    11: (-33, DRAW_Y, 241, DRAW_Y, 39, 5),
 }
 
 
@@ -73,7 +74,7 @@ def model(n):
             ink = colour(u, v, length, guard, root)
             # Twin swept gold wings with a navy inset and a central ridge.
             h = abs(v)
-            span = root*1.85 if n < 7 else root*1.48
+            span = root*1.85 if n < 7 or n == 20 else root*1.48
             edge = guard+3-h*.46
             width = 16-9*h/span
             if h <= span and edge-width <= u <= edge:

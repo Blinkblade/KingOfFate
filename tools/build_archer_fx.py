@@ -370,7 +370,7 @@ def release_wave(frame):
     """Short compression flash and an expanding broken wave at the bow."""
     c = Canvas()
     t = frame/8
-    r = 27+108*(1-(1-t)**2)
+    r = 23+108*(1-(1-t)**2)
     for side in (-1,1):
         for j in range(3):
             a = (0 if side == 1 else math.pi)+.19+j*.84+t*.55
@@ -387,9 +387,9 @@ def release_wave(frame):
                 (tail[0]+12,tail[1]-side*4)],
                rng.choice([(*LIGHT,186),(255,69,42,193),(*STEEL,140)]))
     if frame < 3:
-        length = (137,98,60)[frame]
+        length = (92,69,47)[frame]
         c.poly([(-length,0),(-3,-5),(length,0),(3,5)],(*LIGHT,240))
-        c.flare(0,0,length*.49, (*LIGHT,245))
+        c.flare(0,0,length*.35, (*LIGHT,215))
     return c.render(fade=(1-t)**1.2, glow=.78, tint=(251,59,37))
 
 

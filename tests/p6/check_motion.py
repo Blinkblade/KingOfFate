@@ -42,10 +42,10 @@ class MotionTests(unittest.TestCase):
         state = STATES[3000]
         self.assertEqual(state.count("projectile{"), 1)
         self.assertIn("projhits: 3;", state)
-        self.assertIn("if animElem = 13 && var(10) = 0", state)
+        self.assertIn("if animElem = 15 && var(10) = 0", state)
         frames = ACTIONS.action(3000).elements
-        self.assertEqual(sum(f.time for f in frames[:12]), 24)
-        self.assertEqual(frames[12].image, 12)
+        self.assertEqual(sum(f.time for f in frames[:14]), 24)
+        self.assertEqual(frames[14].image, 12)
         self.assertEqual(sum(f.time for f in frames), 40)
         blast = ACTIONS.action(3006).elements
         self.assertEqual([(f.image,f.time) for f in blast if f.clsn1], [(2,1),(6,1)])
@@ -88,8 +88,8 @@ class MotionTests(unittest.TestCase):
                     for i, c in enumerate(SPRITES._resolve_pixels(sp)[1])
                     if c in (14, 15, 16, 17)]
             pair = []
-            for left, right, height in [(-44, 43, -180), (72, 145, -170)]:
-                points = [(x,y) for x,y in skin if left <= x <= right and -194 <= y <= -148]
+            for left, right, height in [(-44, 43, -179), (72, 145, -167)]:
+                points = [(x,y) for x,y in skin if left <= x <= right and -189 <= y <= -148]
                 self.assertGreater(len(points), 70, n)
                 xs, ys = zip(*points)
                 self.assertAlmostEqual(sum(ys)/len(ys), height, delta=2)
@@ -98,8 +98,8 @@ class MotionTests(unittest.TestCase):
         for (rear, front), (next_rear, next_front) in zip(hands, hands[1:]):
             self.assertLess(next_rear, rear)
             self.assertGreaterEqual(next_front, front)
-        self.assertGreaterEqual(hands[-1][1] - hands[0][1], 25)
-        self.assertGreaterEqual(hands[0][0] - hands[-1][0], 45)
+        self.assertGreaterEqual(hands[-1][1] - hands[0][1], 17)
+        self.assertGreaterEqual(hands[0][0] - hands[-1][0], 49)
 
     def test_lower_draw_keeps_standing_pose(self):
         # Compare the soles with the standing recovery pose in AIR coordinates.
@@ -112,7 +112,7 @@ class MotionTests(unittest.TestCase):
         standing = soles(14)
         self.assertTrue(standing)
         frames = ACTIONS.action(3000).elements
-        for f in frames[5:17]:
+        for f in frames[5:-1]:
             self.assertEqual((f.x, f.y), (0, 0))
             self.assertEqual(soles(f.image), standing, f.image)
             self.assertEqual([b.to_list() for b in f.clsn2],
@@ -129,43 +129,68 @@ class MotionTests(unittest.TestCase):
 
     def test_draw_recoil(self):
         frames = ACTIONS.action(3000).elements
-        self.assertEqual(sum(f.time for f in frames[:7]), 12)
-        self.assertEqual((frames[11].image,frames[11].time), (11,5))
-        self.assertEqual([(f.image,f.time) for f in frames[12:17]],
-                         [(12,1),(17,1),(18,2),(19,2),(13,2)])
+        self.assertIn("if animElem = 9 {", STATES[3000])
+        self.assertEqual(sum(f.time for f in frames[:8]), 12)
+        self.assertEqual([(f.image, f.time) for f in frames[12:14]], [(11, 3), (21, 2)])
+        self.assertEqual([(f.image, f.time) for f in frames[14:19]],
+                         [(12, 1), (17, 1), (18, 2), (19, 2), (13, 2)])
+        self.assertEqual([f.image for f in frames[19:]], [14, 22, 15, 16])
 
         def edge(n, top, bottom, inks):
-            sp = SPRITES.sprite(3000,n)
+            sp = SPRITES.sprite(3000, n)
             raw = SPRITES._resolve_pixels(sp)[1]
-            return min(i % sp.width-sp.axis_x for i,v in enumerate(raw)
-                       if v in inks and top <= i//sp.width-sp.axis_y <= bottom)
+            return min(i % sp.width - sp.axis_x for i, v in enumerate(raw)
+                       if v in inks and top <= i // sp.width - sp.axis_y <= bottom)
 
-        self.assertEqual([f.image for f in frames[17:]], [14,15,16])
-        # The free hand drops through two recovery poses before returning to rest.
-        self.assertLess(edge(14,-166,-112,{14,15,16,17}), -75)
-        self.assertLess(edge(15,-140,-90,{14,15,16,17}), -35)
-        # Head shifts back against the draw, then sleeve and coat follow through.
-        self.assertGreater(edge(5,-260,-225,{34}) - edge(11,-260,-225,{34}), 20)
-        self.assertLess(edge(18,-235,-185,{14,15,16,17}), -125)
-        self.assertLess(edge(18,-150,-50,{8,9,10,11}), edge(11,-150,-50,{8,9,10,11})-15)
+        # No one-tick arm extension. Track the wrist, not the hem.
+        skin = {14, 15, 16, 17}
+        wrist = [edge(n, -206, -148, skin) for n in (11, 21, 12, 17, 18, 19, 13)]
+        self.assertTrue(all(abs(a-b) <= 14 for a, b in zip(wrist, wrist[1:])), wrist)
+        self.assertTrue(-65 <= min(wrist) <= -50, wrist)
+        self.assertLess(edge(14, -170, -145, skin), -38)
+        self.assertLess(edge(22, -147, -123, skin), -32)
+        self.assertLess(edge(15, -130, -100, skin), -32)
+        # Head settles into aim. Cloth continues after the hand has stopped.
+        def crown(n):
+            sp = SPRITES.sprite(3000, n)
+            return SPRITES._resolve_pixels(sp)[1].index(34) // sp.width - sp.axis_y
+        self.assertIn(crown(11) - crown(5), range(14, 20))
+        self.assertEqual(crown(11), crown(12))
+        coat = [edge(n, -125, -40, {8, 9, 10, 11}) for n in (11, 21, 12, 18, 19)]
+        self.assertTrue(all(a > b for a, b in zip(coat, coat[1:])), coat)
+
+    def test_nock_and_string(self):
+        # Extrapolate from the visible lower strand, independent of pose data.
+        # Full draw must meet the palm instead of running through the torso.
+        for n in (11, 21, 12):
+            sp = SPRITES.sprite(3000, n)
+            raw = SPRITES._resolve_pixels(sp)[1]
+            def strand(y):
+                row = (y + sp.axis_y)*sp.width
+                return next(x for x in range(-38, 45)
+                            if raw[row + sp.axis_x + x] == 13)
+            a, b = strand(-95), strand(-55)
+            self.assertAlmostEqual(a - (b-a)*84/40, -33, delta=3)
+            self.assertTrue(all(abs(strand(y+1)-strand(y)) <= 1 for y in range(-103, -40)))
 
     def test_solid_spiral_blade(self):
         # Compare the actual indexed pose to each RGBA projectile. The only
         # permitted colour change on the blade is the travelling reflection.
-        pose = SPRITES.sprite(3000, 11)
-        held = SPRITES.rgba(pose)[0]
-        for frame in ACTIONS.action(3005).elements:
-            sp = SPRITES.sprite(frame.group, frame.image)
-            flight = SPRITES.rgba(sp)[0]
-            for x in range(12, 242):
-                for y in range(-6, 7):
-                    i = 4*((pose.axis_y-179+y)*pose.width + pose.axis_x+x)
-                    j = 4*((sp.axis_y+y)*sp.width + sp.axis_x+x-106)
-                    pixel = flight[j:j+4]
-                    if y == 0:
-                        self.assertEqual(pixel[3], 255, f"hole at x={x}")
-                    if pixel[3] == 255:
-                        self.assertIn(pixel, (held[i:i+4], bytes((236, 231, 210, 255))))
+        for n in (11, 21, 12):
+            pose = SPRITES.sprite(3000, n)
+            held = SPRITES.rgba(pose)[0]
+            for frame in ACTIONS.action(3005).elements:
+                sp = SPRITES.sprite(frame.group, frame.image)
+                flight = SPRITES.rgba(sp)[0]
+                for x in range(12, 242):
+                    for y in range(-6, 7):
+                        i = 4*((pose.axis_y-179+y)*pose.width + pose.axis_x+x)
+                        j = 4*((sp.axis_y+y)*sp.width + sp.axis_x+x-106)
+                        pixel = flight[j:j+4]
+                        if y == 0:
+                            self.assertEqual(pixel[3], 255, f"hole at x={x}")
+                        if pixel[3] == 255:
+                            self.assertIn(pixel, (held[i:i+4], bytes((236, 231, 210, 255))))
 
     def test_ubw_layers(self):
         self.assertEqual(STATES[3100].count("projectile{"), 10)
