@@ -334,6 +334,65 @@ def projectile(group, number):
     return canvas.render(glow=.1)
 
 
+def draw_charge(frame):
+    """Red filaments tighten around the blade, leaving the silver core clear."""
+    c = Canvas()
+    t = frame/11
+    rng = Random(7300)
+    for i in range(19):
+        a = i*TAU/19 + .25*t
+        phase = (rng.random()+t*.85) % 1
+        r = (1-phase)*(110-65*t)+11
+        def point(distance, angle):
+            return math.cos(angle)*distance*1.45, math.sin(angle)*distance
+        c.line([point(r+18,a-.13),point(r,a)], (255,38,40,156), 1.1)
+        c.flare(*point(r,a), 1+phase*2, (255,157,107,215))
+    for side in (-1,1):
+        for j in range(2):
+            path = []
+            for k in range(23):
+                u = k/22
+                x = -111 + u*202
+                wave = math.sin(u*8 - t*7 + j*2) * math.sin(math.pi*u)
+                y = side*(7+(15-12*t)*(1+wave)+rng.uniform(-2,2))
+                path.append((x,y))
+            c.line(path, (197,12,34,176), 2.7)
+            c.line(path[4+j:15+j], (255,103,66,205), 1.1)
+        # Rotating partial arcs converge on the grip at full draw.
+        a = (0 if side == 1 else math.pi) + t*2
+        c.ring(66-46*t, (246,35,53,210), 2.3, .43, a, 2.3)
+        c.ring(65-46*t, (255,160,103,220), 1, .43, a, 1.3)
+    c.flare(0,0,6+18*t**4,(255,202,164,238))
+    return c.render(fade=.55+.45*t, glow=1.3, tint=(249,15,36))
+
+
+def release_wave(frame):
+    """Short compression flash and an expanding broken wave at the bow."""
+    c = Canvas()
+    t = frame/8
+    r = 27+108*(1-(1-t)**2)
+    for side in (-1,1):
+        for j in range(3):
+            a = (0 if side == 1 else math.pi)+.19+j*.84+t*.55
+            c.ring(r, (230,65,55,190), 6*(1-t), .32, a, .76)
+            c.ring(r+3, (*LIGHT,232), 2.7*(1-t), .32, a, .68)
+    rng = Random(7301)
+    for i in range(24):
+        side = 1 if i%2 else -1
+        y = side*rng.uniform(12,74)
+        x = rng.uniform(-32,52)
+        dx = rng.uniform(52,132)
+        tail = (x-dx*t, y*(.65+t))
+        c.poly([tail, (tail[0]+dx*(1-t),tail[1]*.61),
+                (tail[0]+12,tail[1]-side*4)],
+               rng.choice([(*LIGHT,186),(255,69,42,193),(*STEEL,140)]))
+    if frame < 3:
+        length = (137,98,60)[frame]
+        c.poly([(-length,0),(-3,-5),(length,0),(3,5)],(*LIGHT,240))
+        c.flare(0,0,length*.49, (*LIGHT,245))
+    return c.render(fade=(1-t)**1.2, glow=.78, tint=(251,59,37))
+
+
 def sprites():
     counts = {7190:14,7191:10,7200:4,7210:4,7220:4,7230:4,
               7240:12,7250:7,7260:5,7270:12,7280:11}
@@ -343,6 +402,10 @@ def sprites():
             yield group,i,draw(group,i,count)
     # Keep the indexed originals intact and sample their texture on every build.
     bank = sff.Sff.load(str(SFF))
+    for i in range(12):
+        yield 7300,i,draw_charge(i)
+    for i in range(8):
+        yield 7301,i,release_wave(i)
     for i in range(len(MODELS)):
         yield 3120,i,sword(bank,i)
     for i in range(3):

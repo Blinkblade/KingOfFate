@@ -88,7 +88,7 @@ class MotionTests(unittest.TestCase):
                     for i, c in enumerate(SPRITES._resolve_pixels(sp)[1])
                     if c in (14, 15, 16, 17)]
             pair = []
-            for left, right, height in [(-22, 43, -180), (75, 145, -170)]:
+            for left, right, height in [(-44, 43, -180), (72, 145, -170)]:
                 points = [(x,y) for x,y in skin if left <= x <= right and -194 <= y <= -148]
                 self.assertGreater(len(points), 70, n)
                 xs, ys = zip(*points)
@@ -98,7 +98,8 @@ class MotionTests(unittest.TestCase):
         for (rear, front), (next_rear, next_front) in zip(hands, hands[1:]):
             self.assertLess(next_rear, rear)
             self.assertGreaterEqual(next_front, front)
-        self.assertGreaterEqual(hands[-1][1] - hands[0][1], 12)
+        self.assertGreaterEqual(hands[-1][1] - hands[0][1], 25)
+        self.assertGreaterEqual(hands[0][0] - hands[-1][0], 45)
 
     def test_lower_draw_keeps_standing_pose(self):
         # Compare the soles with the standing recovery pose in AIR coordinates.
@@ -111,16 +112,42 @@ class MotionTests(unittest.TestCase):
         standing = soles(14)
         self.assertTrue(standing)
         frames = ACTIONS.action(3000).elements
-        for f in frames[5:14]:
+        for f in frames[5:17]:
             self.assertEqual((f.x, f.y), (0, 0))
             self.assertEqual(soles(f.image), standing, f.image)
             self.assertEqual([b.to_list() for b in f.clsn2],
                              [b.to_list() for b in frames[0].clsn2])
         # The charge must not follow the removed overhead motion.
-        self.assertIn("anim: 7240; ID: 7240;", STATES[3000])
-        glow = ACTIONS.action(7240).elements
-        self.assertEqual(sum(f.time for f in glow), 12)
-        self.assertTrue(all(f.y == 0 for f in glow))
+        for group, ticks in [(7300,12),(7301,8)]:
+            self.assertIn(f"anim: {group};", STATES[3000])
+            glow = ACTIONS.action(group).elements
+            self.assertEqual(sum(f.time for f in glow), ticks)
+            for f in glow:
+                self.assertEqual(f.y, 0)
+                self.assertFalse(f.clsn1 or f.clsn2)
+                self.assertEqual(SPRITES.sprite(f.group, f.image).format, 12)
+
+    def test_draw_recoil(self):
+        frames = ACTIONS.action(3000).elements
+        self.assertEqual(sum(f.time for f in frames[:7]), 12)
+        self.assertEqual((frames[11].image,frames[11].time), (11,5))
+        self.assertEqual([(f.image,f.time) for f in frames[12:17]],
+                         [(12,1),(17,1),(18,2),(19,2),(13,2)])
+
+        def edge(n, top, bottom, inks):
+            sp = SPRITES.sprite(3000,n)
+            raw = SPRITES._resolve_pixels(sp)[1]
+            return min(i % sp.width-sp.axis_x for i,v in enumerate(raw)
+                       if v in inks and top <= i//sp.width-sp.axis_y <= bottom)
+
+        self.assertEqual([f.image for f in frames[17:]], [14,15,16])
+        # The free hand drops through two recovery poses before returning to rest.
+        self.assertLess(edge(14,-166,-112,{14,15,16,17}), -75)
+        self.assertLess(edge(15,-140,-90,{14,15,16,17}), -35)
+        # Head shifts back against the draw, then sleeve and coat follow through.
+        self.assertGreater(edge(5,-260,-225,{34}) - edge(11,-260,-225,{34}), 20)
+        self.assertLess(edge(18,-235,-185,{14,15,16,17}), -125)
+        self.assertLess(edge(18,-150,-50,{8,9,10,11}), edge(11,-150,-50,{8,9,10,11})-15)
 
     def test_solid_spiral_blade(self):
         # Compare the actual indexed pose to each RGBA projectile. The only

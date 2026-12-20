@@ -1,8 +1,9 @@
-"""Build indexed airborne bow poses after transcode, before effect conversion."""
+"""Build indexed bow poses after transcode, before effect conversion."""
 import math
 from pathlib import Path
 
-from archer_caladbolg import DRAW_Y, draw_sword, model
+from archer_caladbolg import draw_sword
+from archer_draw import build as build_draw
 from kofassets import sff, sffwrite
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,108 +105,9 @@ def compose(source, pose):
                 format=0, payload=bytes(buf))
 
 
-def aim_bow(source, entry):
-    """Move the arms about the shoulders, retaining the standing body and feet."""
-    n = entry["number"]
-    drawn = n <= 11
-    aim = DRAW_Y
-    # Pull the nocking hand back and extend the bow hand along the same line.
-    wrist = {5: 20, 6: 15, 7: 10, 8: 5, 9: -1, 10: -6, 11: -9, 12: 47, 13: 45}[n]
-    reach = {5: -14, 6: -10, 7: -7, 8: -4, 9: -2}.get(n, 0)
-
-    # Use the unoccluded face and bow from release. The original draw has
-    # the old weapon baked across the eyes, fingers and upper bow limb.
-    def layer(number):
-        sp = source.sprite(3000, number)
-        buf = source._resolve_pixels(sp)[1]
-        return {(i % sp.width-sp.axis_x, i // sp.width-sp.axis_y): c
-                for i,c in enumerate(buf) if c}
-
-    # Use the standing canvas throughout the draw. The old overhead frame
-    # has no room above the shoulder for the top limb of an upright bow.
-    if drawn:
-        canvas = source.sprite(3000, 11)
-        entry.update(width=canvas.width, height=canvas.height,
-                     axis_x=canvas.axis_x, axis_y=canvas.axis_y)
-    pose = layer(11 if drawn else n)
-    release = layer(12 if drawn else n)
-    pixels = {(x,y): c for (x,y),c in pose.items()
-              if y >= -173 and (x < 30 or y < -62)
-              and x < (65 if drawn else 80) and c != 26}
-    # The lower tip obscures the front boot. Recover it from the same stance
-    # after the bow is gone, keeping the original axis and coat tails.
-    pixels.update({(x,y): c for (x,y),c in layer(14).items() if x >= 30 and y >= -62})
-    drop = aim + 211
-    for (x,y),ink in release.items():
-        if y >= -173 or (ink == 26 and 41 <= x <= 49):
-            continue
-        if x < -15 and drawn:
-            continue
-        if x < 30:
-            pixels[x,y] = ink
-        elif x < 97 and -213 <= y <= -190:
-            # Unfold the bow arm without raising the wrist.
-            v = y + round(drop*(x-30)/67)
-            u = x + round(reach*(x-30)/67)
-            pixels[u, v] = ink
-            if x in (46, 47, 48, 49) and ink != 26:
-                pixels.setdefault((u-1,v), ink)
-
-    # Flex the limbs around the grip while keeping the tips clear of the boots.
-    for (x,y),ink in release.items():
-        if x < 43 or y > -36 or (x < 50 and y > -377):
-            continue
-        if x < 97 and -221 <= y <= -145:
-            continue
-        if y < -145 or x >= (77 if y < -64 else 67):
-            shift = drop if y <= -180 else round(drop*(-36-y)/144)
-            flex = min(1, (y+381)/160, (-36-y)/110)
-            pixels.setdefault((x+round(reach*max(0,flex)), y+shift), ink)
-
-    if drawn:
-        # Use the bent drawing arm from the nocking pose. Pivot the upper
-        # sleeve at the shoulder, and the bracer and fist at the elbow.
-        elbow_y = aim - 7
-        elbow_dx = round((wrist+9)*0.75)
-        for (x,y),ink in release.items():
-            if -55 <= x < -12 and -222 < y < -184:
-                v = y+round((elbow_y+202)*(-12-x)/43)
-                u = x+round(elbow_dx*(-12-x)/43)
-                pixels[u, v] = ink
-                pixels.setdefault((u,v+1), ink)
-        for (x,y),ink in layer(6).items():
-            if -59 <= x <= 8 and -213 <= y <= -199 and ink not in (45,52,53,76):
-                if x > -15 and ink not in (14,15,16,17):
-                    continue
-                u = (x+59)/56
-                target = x+round(elbow_dx*(1-u)+(wrist+3)*u)
-                v = y+205+aim-round((1-u)*7)
-                pixels[target,v] = ink
-                pixels.setdefault((target+1,v), ink)
-
-    # The string converges at the nock while held and snaps forward at release.
-    for x0,y0,x1,y1 in [(48,-381+drop,wrist,aim),(wrist,aim,68,-36)]:
-        for y in range(y0,y1):
-            x = round(x0+(x1-x0)*(y-y0)/(y1-y0))
-            pixels.setdefault((x,y),26)
-    if drawn:
-        for x,y,ink,grip in model(n):
-            if grip and abs(x-wrist)<13 and pixels.get((x,y)) in (14,15,16,17):
-                continue
-            pixels[x,y] = ink
-
-    w, h = entry["width"], entry["height"]
-    buf = bytearray(w*h)
-    for (x,y),ink in pixels.items():
-        u,v = entry["axis_x"]+x, entry["axis_y"]+y
-        if 0 <= u < w and 0 <= v < h:
-            buf[v*w+u] = ink
-    entry["payload"] = bytes(buf)
-    entry.pop("link", None)
-
-
 def main():
     source = sff.Sff.load(str(TARGET))
+    draw = {e["number"]: e for e in build_draw(source)}
     entries = []
     for sprite in source.sprites:
         if sprite.format != 0 or sprite.group == GROUP:
@@ -219,8 +121,9 @@ def main():
             entries[-1]["link"] = sprite.linked_source_index
         if sprite.group == 3000 and 2 <= sprite.number <= 4:
             draw_sword(entries[-1])
-        if sprite.group == 3000 and 5 <= sprite.number <= 13:
-            aim_bow(source, entries[-1])
+        if sprite.group == 3000 and sprite.number in draw:
+            entries[-1] = draw.pop(sprite.number)
+    entries.extend(draw.values())
     entries.extend(compose(source, pose) for pose in POSES)
     temp = TARGET.with_suffix(".airbow.tmp")
     temp.write_bytes(sffwrite.build_sff_v2(entries, [p.colours for p in source.palettes]))

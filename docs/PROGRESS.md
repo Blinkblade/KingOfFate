@@ -1,6 +1,6 @@
 # KingOfFate — 当前进展总览
 
-> **2026-12-19 · A、B1–B3 已完成，C 首轮逐招修订完成**　[精修计划书](P6.5-archer-polish-plan.md) · [伪·螺旋剑胸前平拉](iterations/20261219-archer-flat-draw.md)。D 保留原站姿和受击框，从搭弓第一帧起就在胸前水平拉弦，离弦后沿剑轴匀速平飞。对站立 KFM 双向近中远均命中三段，中距下蹲可避。[37 状态逐招表](P6.5-archer-C-review.md) · [实机分镜与复测](iterations/20261219-archer-review.md)。实放 39/39，射箭专项 72/72。历史斜射叠框和墙角等边界仍待复查。KFM 仅用于兼容性与历史复现，观感签字与合并仍为 BLOCKED。
+> **2026-12-20 · A、B1–B3 已完成，C 首轮逐招修订完成**　[精修计划书](P6.5-archer-polish-plan.md) · [伪·螺旋剑专属动作与实机对照](iterations/20261220-archer-draw-power.md)。D 采用 14 张专属姿势，从胸前搭弓，展肩拉满后停 5 tick，t24 水平射出，后手与衣摆错开回弹。对站立 KFM 双向近中远均命中三段，中距下蹲可避。[37 状态逐招表](P6.5-archer-C-review.md) · [实机分镜与复测](iterations/20261219-archer-review.md)。实放 39/39，射箭专项 72/72。历史斜射叠框和墙角等边界仍待复查。KFM 仅用于兼容性与历史复现，观感签字与合并仍为 BLOCKED。
 
 > [D 伪·螺旋剑银色锥刃与箭形对照](iterations/20261212-archer-silver.md)
 
